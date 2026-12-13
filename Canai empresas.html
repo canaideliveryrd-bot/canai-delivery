@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CANAI Empresas | Gestión Logística para Comercios — Santiago, RD</title>
+
+    <!-- Tipografías Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Sistema Visual Estricto 60-30-10 de CANAI -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+                    },
+                    colors: {
+                        canai: {
+                            // 60% AZUL MARINO PROFUNDO (Dominante)
+                            blue: '#0F2C59',
+                            blueDark: '#091B38',
+                            blueLight: '#1A3F7A',
+                            // 30% BEIGE CÁLIDO (Superficie y descanso visual)
+                            beige: '#F8F5F0',
+                            beigeDark: '#EADBC8',
+                            beigeCard: '#FFFDF9',
+                            // 10% NARANJA ENERGÉTICO (Acción primaria, alertas, estados activos y acento)
+                            orange: '#FF6B00',
+                            orangeHover: '#E05A00',
+                            orangeSoft: '#FFF0E5',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 12px 30px -6px rgba(15, 44, 89, 0.09)',
+                        'card': '0 6px 20px -4px rgba(15, 44, 89, 0.07)',
+                        'orange-cta': '0 10px 22px -5px rgba(255, 107, 0, 0.42)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F8F5F0;
+            color: #0F2C59;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .santiago-map-grid {
+            background-color: #F8F5F0;
+            background-image:
+                linear-gradient(to right, rgba(15, 44, 89, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 44, 89, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(15, 44, 89, 0.25);
+            border-radius: 9999px;
+        }
+    </style>
+
+    <!-- CANAI: Firebase Authentication + Firestore (SDK compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script>
+      const CANAI_FIREBASE_CONFIG = {'apiKey': 'AIzaSyBupTFONHPkXikvDf0NWaSP8SP-ekD85k4', 'authDomain': 'canai-delivery.firebaseapp.com', 'projectId': 'canai-delivery', 'storageBucket': 'canai-delivery.firebasestorage.app', 'messagingSenderId': '773539450365', 'appId': '1:773539450365:web:19a37f155528404ea09d94'};
+      if (!firebase.apps.length) firebase.initializeApp(CANAI_FIREBASE_CONFIG);
+      const canaiAuth = firebase.auth();
+      const canaiDb = firebase.firestore();
+      canaiAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.error);
+      async function canaiGetProfile(user) {
+        const snap = await canaiDb.collection('users').doc(user.uid).get();
+        if (!snap.exists) throw new Error('No existe tu perfil en Firestore. Solicita al administrador que lo registre.');
+        const profile = snap.data();
+        if (profile.active !== true) throw new Error('Tu cuenta está desactivada. Contacta al administrador de CANAI.');
+        return profile;
+      }
+    </script>
+
+    <meta name="theme-color" content="#0F2C59">
+    <link rel="manifest" href="./manifest-empresas.webmanifest">
+    <link rel="icon" href="./canai-icon.svg" type="image/svg+xml">
+</head>
+<body class="antialiased selection:bg-canai-orange selection:text-white min-h-screen flex flex-col">
+
+    <!-- =====================================================================
+         ENCABEZADO SUPERIOR CANAI EMPRESAS (60% AZUL MARINO)
+         ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-canai-blue text-white border-b border-canai-blueLight/60 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[5.25rem] py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logotipo SVG + Marca CANAI Empresas -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-canai-orange text-white flex items-center justify-center shadow-orange-cta shrink-0">
+                    <!-- Logotipo SVG de CANAI -->
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+                        <path d="M9.5 9.2h5v4.6h-5z"/>
+                        <path d="M9.5 11.4h5"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-display font-extrabold text-xl sm:text-2xl tracking-tight leading-none text-white">CANAI Empresas</span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-canai-orange text-white px-2 py-0.5 rounded-md">
+                            Comercios RD
+                        </span>
+                    </div>
+                    <p id="headerCompanySubtitle" class="text-[11px] sm:text-xs text-canai-beigeDark font-medium mt-0.5">
+                        Santiago de los Caballeros, RD • Portal Exclusivo de Empresas Aliadas
+                    </p>
+                </div>
+            </div>
+
+            <!-- Estado de Cuenta Habilitada + Nombre de Comercio Activo + Cerrar Sesión -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <div id="networkStatusPill" class="inline-flex items-center gap-2 bg-canai-blueDark border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold text-canai-beigeDark">
+                    <span id="networkStatusDot" class="w-2.5 h-2.5 rounded-full bg-canai-orange"></span>
+                    <span id="networkStatusLabel">Red CANAI Conectada</span>
+                </div>
+
+                <div id="headerActiveCompanyBadge" class="hidden bg-canai-blueDark border border-canai-orange/50 px-3 py-1.5 rounded-xl text-xs font-display font-extrabold text-white">
+                    <span id="headerCompanyNameText">Comercio</span>
+                </div>
+
+                <button
+                    id="logoutCompanyBtn"
+                    type="button"
+                    onclick="logoutCompanySession()"
+                    class="hidden bg-canai-blueDark hover:bg-canai-blueLight border border-white/20 text-white font-display font-bold text-xs px-3.5 py-2 rounded-xl transition-all"
+                >
+                    Cerrar Sesión ⎋
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         1. ACCESO DE EMPRESA HABILITADA (SIN AUTO-REGISTRO NI DEMO)
+         ===================================================================== -->
+    <section id="companyAuthSection" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
+        <!-- Banner Institucional (60% Azul Marino + 10% Naranja en Acento) -->
+        <div class="bg-canai-blue text-white rounded-3xl p-6 sm:p-8 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-2.5 max-w-2xl">
+                <span class="inline-flex items-center gap-2 bg-canai-blueDark border border-white/15 px-3 py-1 rounded-full text-xs font-semibold text-canai-beigeDark">
+                    <span class="w-2 h-2 rounded-full bg-canai-orange"></span>
+                    <span>Santiago de los Caballeros, RD • Alta Gestionada por Administrador CANAI</span>
+                </span>
+                <h1 class="font-display font-extrabold text-2xl sm:text-4xl leading-tight">
+                    Acceso para <span class="text-canai-orange">Empresas Habilitadas</span>
+                </h1>
+                <p class="text-sm text-canai-beigeDark/90 leading-relaxed">
+                    Inicia sesión con el teléfono de tu comercio en República Dominicana (+1 809 / 829 / 849) y tu clave o PIN asignado para enviar pedidos con pin GPS y gestionar devoluciones con <strong>Retorno Gratis (RD$ 0)</strong>.
+                </p>
+            </div>
+
+            <div class="bg-canai-blueDark border border-white/15 rounded-2xl p-4 text-xs space-y-1.5 shrink-0">
+                <p class="font-display font-extrabold text-sm text-canai-orange">Garantía de Retorno Gratis</p>
+                <p class="text-canai-beigeDark">• Si el cliente no recibe: RD$ 0 adicional</p>
+                <p class="text-canai-beigeDark">• Pin GPS exacto en Santiago, RD</p>
+                <p class="text-canai-beigeDark">• Canal directo con tu mensajero</p>
+            </div>
+        </div>
+
+        <!-- Alerta de Validación o Error -->
+        <div id="companyAuthAlert" class="hidden bg-canai-blueDark text-white border-2 border-canai-orange rounded-2xl p-4 flex items-start justify-between gap-4 shadow-card">
+            <div class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-lg bg-canai-orange text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">!</span>
+                <div>
+                    <p id="companyAuthAlertTitle" class="font-display font-extrabold text-sm text-canai-orange">Verifica los datos</p>
+                    <p id="companyAuthAlertText" class="text-xs sm:text-sm text-canai-beigeDark mt-0.5"></p>
+                </div>
+            </div>
+            <button type="button" onclick="hideCompanyAuthAlert()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg shrink-0">
+                Cerrar
+            </button>
+        </div>
+
+        <!-- Contenedor de Acceso Exclusivo + Aviso de Alta por el Administrador -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- Columna Izquierda (6 cols): Iniciar Sesión por Teléfono RD (+1 809/829/849) y Clave/PIN -->
+            <div class="lg:col-span-6 bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-6 sm:p-7 shadow-soft space-y-5">
+                <div class="border-b border-canai-beigeDark pb-4">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Cuentas Aprobadas</span>
+                    <h2 class="font-display font-extrabold text-xl sm:text-2xl text-canai-blue">Iniciar Sesión</h2>
+                    <p class="text-xs text-canai-blue/75 mt-1">Ingresa el correo y la contraseña asignados a tu empresa por el administrador de CANAI.</p>
+                </div>
+
+                <form id="companyLoginForm" onsubmit="handleCompanyLogin(event)" class="space-y-4">
+                    <div><label for="loginCompanyPhone" class="block text-xs font-extrabold uppercase text-canai-blue mb-1.5">Correo electrónico *</label><input type="email" id="loginCompanyPhone" required autocomplete="username" placeholder="empresa@correo.com" class="w-full bg-canai-beige border border-canai-beigeDark rounded-2xl px-4 py-3 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange"></div>
+                    <div><label for="loginCompanyPin" class="block text-xs font-extrabold uppercase text-canai-blue mb-1.5">Contraseña *</label><input type="password" id="loginCompanyPin" required autocomplete="current-password" placeholder="Tu contraseña" class="w-full bg-canai-beige border border-canai-beigeDark rounded-2xl px-4 py-3 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange"></div>
+                    <button type="submit" class="w-full bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-sm py-3.5 px-6 rounded-2xl">Iniciar sesión →</button>
+                </form>
+            </div>
+
+            <!-- Columna Derecha (6 cols): Aviso Claro de Alta Exclusiva por el Administrador CANAI -->
+            <div class="lg:col-span-6 bg-canai-beigeCard border-2 border-canai-blue/25 rounded-3xl p-6 sm:p-7 shadow-card space-y-5">
+                <div class="flex items-start gap-3.5 border-b border-canai-beigeDark pb-4">
+                    <div class="w-11 h-11 rounded-2xl bg-canai-blue text-white flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6 text-canai-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="M12 8v4"/>
+                            <path d="M12 16h.01"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Alta y Habilitación Restringida</span>
+                        <h2 class="font-display font-extrabold text-xl text-canai-blue">Registro Gestionado por el Administrador CANAI</h2>
+                    </div>
+                </div>
+
+                <div class="space-y-3 text-xs sm:text-sm text-canai-blue/85 leading-relaxed">
+                    <p>
+                        En <strong>CANAI Empresas</strong> no existe auto-registro público de comercios. El alta, validación y habilitación de nuevas empresas es exclusiva del <strong>Administrador CANAI</strong> (disponible en la aplicación independiente de administración).
+                    </p>
+                    <p class="bg-canai-beige border border-canai-beigeDark rounded-2xl p-4 text-xs text-canai-blue">
+                        <strong>¿Tu empresa aún no figura habilitada?</strong> Solicita tu alta directamente al Administrador CANAI indicando tu nombre comercial, RNC o sector, teléfono de contacto (+1 809 / 829 / 849), persona encargada y dirección de recogida en Santiago de los Caballeros.
+                    </p>
+
+                    <a
+                        id="loginAdminWhatsappBtn"
+                        href="https://wa.me/18293704239?text=Hola%20Administrador%20CANAI%2C%20me%20comunico%20desde%20CANAI%20Empresas%20(Santiago%2C%20RD)%20para%20solicitar%20informaci%C3%B3n%20o%20alta%20de%20mi%20empresa."
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="w-full bg-canai-blue hover:bg-canai-blueLight text-white font-display font-extrabold text-xs sm:text-sm py-3 px-4 rounded-2xl shadow-card transition-all flex items-center justify-center gap-2 border border-canai-blueLight/40"
+                    >
+                        <span class="w-2.5 h-2.5 rounded-full bg-canai-orange shrink-0"></span>
+                        <span>Contactar Administrador por WhatsApp (829-370-4239)</span>
+                        <span>↗</span>
+                    </a>
+                </div>
+
+                <div class="bg-canai-blue text-white rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <p class="font-display font-extrabold text-xs sm:text-sm text-canai-orange">Protección al Comercio Aliado</p>
+                        <p class="text-[11px] text-canai-beigeDark mt-0.5">Devolución sin costo (RD$ 0) si el destinatario no recibe el envío.</p>
+                    </div>
+                    <span class="font-display font-extrabold text-xs bg-canai-orange text-white px-3 py-1.5 rounded-xl shrink-0">
+                        RD$ 0 Retorno
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         2. PANEL PRINCIPAL DE EMPRESA AUTENTICADA (OPCIONES 100% DE EMPRESA)
+         ===================================================================== -->
+    <main id="companyDashboardSection" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
+
+        <!-- Cabecera de Estado de Cuenta Habilitada de la Empresa -->
+        <section class="bg-canai-blue text-white rounded-3xl p-6 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="bg-canai-orange text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full">
+                        Cuenta Habilitada
+                    </span>
+                    <span id="dashCompanySectorBadge" class="text-xs font-semibold bg-canai-blueDark border border-white/15 px-3 py-1 rounded-full text-canai-beigeDark">
+                        RNC / Sector
+                    </span>
+                </div>
+                <h2 id="dashCompanyNameTitle" class="font-display font-extrabold text-2xl sm:text-3xl text-white">
+                    Nombre Comercial
+                </h2>
+                <p id="dashCompanyDetailsText" class="text-xs sm:text-sm text-canai-beigeDark">
+                    Encargado • Teléfono • Dirección de Recogida
+                </p>
+            </div>
+
+            <!-- Métricas de Pedidos y Retornos Gratis RD$ 0 -->
+            <div class="grid grid-cols-3 gap-3 shrink-0">
+                <div class="bg-canai-blueDark border border-white/15 rounded-2xl px-4 py-3 text-center">
+                    <p class="text-[10px] uppercase font-bold text-canai-beigeDark">En Camino</p>
+                    <p id="dashActiveOrdersCount" class="font-display font-extrabold text-xl sm:text-2xl text-canai-orange">0</p>
+                </div>
+                <div class="bg-canai-blueDark border border-white/15 rounded-2xl px-4 py-3 text-center">
+                    <p class="text-[10px] uppercase font-bold text-canai-beigeDark">Entregados</p>
+                    <p id="dashDeliveredOrdersCount" class="font-display font-extrabold text-xl sm:text-2xl text-white">0</p>
+                </div>
+                <div class="bg-canai-blueDark border border-white/15 rounded-2xl px-4 py-3 text-center">
+                    <p class="text-[10px] uppercase font-bold text-canai-beigeDark">Retorno Gratis</p>
+                    <p id="dashReturnsCount" class="font-display font-extrabold text-xl sm:text-2xl text-canai-orange">0</p>
+                </div>
+            </div>
+
+            <!-- Contacto Directo con el Administrador CANAI por WhatsApp -->
+            <div class="shrink-0">
+                <a
+                    id="dashAdminWhatsappBtn"
+                    href="https://wa.me/18293704239?text=Hola%20Administrador%20CANAI%2C%20me%20comunico%20desde%20CANAI%20Empresas."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center justify-center gap-2 bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-xs px-4 py-3 rounded-2xl shadow-orange-cta transition-all"
+                >
+                    <span>WhatsApp Admin</span>
+                    <span class="font-mono text-[11px] bg-canai-blueDark/40 px-2 py-0.5 rounded-lg">829-370-4239</span>
+                    <span>↗</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- Navegación de las 4 Opciones Exclusivas de Empresa -->
+        <nav aria-label="Opciones de Empresa" class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-2xl p-2 shadow-card">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                <button
+                    type="button"
+                    data-company-tab="nuevo_envio"
+                    onclick="setCompanySectionTab('nuevo_envio')"
+                    class="company-nav-tab py-3 px-3.5 rounded-xl font-display font-extrabold text-xs sm:text-sm transition-all text-center"
+                >
+                    Nuevo Envío y Pin GPS
+                </button>
+                <button
+                    type="button"
+                    data-company-tab="pedidos_retornos"
+                    onclick="setCompanySectionTab('pedidos_retornos')"
+                    class="company-nav-tab py-3 px-3.5 rounded-xl font-display font-extrabold text-xs sm:text-sm transition-all text-center"
+                >
+                    Mis Pedidos y Retornos
+                </button>
+                <button
+                    type="button"
+                    data-company-tab="chat_mensajero"
+                    onclick="setCompanySectionTab('chat_mensajero')"
+                    class="company-nav-tab py-3 px-3.5 rounded-xl font-display font-extrabold text-xs sm:text-sm transition-all text-center"
+                >
+                    Chat con Mensajero
+                </button>
+                <button
+                    type="button"
+                    data-company-tab="perfil_empresa"
+                    onclick="setCompanySectionTab('perfil_empresa')"
+                    class="company-nav-tab py-3 px-3.5 rounded-xl font-display font-extrabold text-xs sm:text-sm transition-all text-center"
+                >
+                    Mi Perfil de Empresa
+                </button>
+            </div>
+        </nav>
+
+        <!-- =================================================================
+             OPCIÓN 1: NUEVO ENVÍO Y PIN GPS
+             ================================================================= -->
+        <section id="tabPanelNuevoEnvio" class="company-tab-panel space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                <!-- Formulario de Envío y Mapa GPS Interactivo (7 cols) -->
+                <div class="lg:col-span-7 bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-5 sm:p-6 shadow-soft space-y-4">
+                    <div class="border-b border-canai-beigeDark pb-3.5">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Despacho Directo • Santiago, RD</span>
+                        <h3 class="font-display font-extrabold text-xl text-canai-blue">Nuevo Envío y Pin GPS</h3>
+                        <p class="text-xs text-canai-blue/75 mt-0.5">
+                            Completa los datos del cliente y haz clic o arrastra el pin sobre el mapa para fijar la ubicación exacta.
+                        </p>
+                    </div>
+
+                    <form id="createOrderForm" onsubmit="handleCreateOrder(event)" class="space-y-4">
+                        <!-- Selección de Mensajero Disponible o Asignación Automática -->
+                        <div>
+                            <label for="orderCourierSelect" class="block text-xs font-extrabold uppercase text-canai-blue mb-1">
+                                Mensajero Disponible o Asignación Automática *
+                            </label>
+                            <select
+                                id="orderCourierSelect"
+                                required
+                                onchange="syncChatWithSelectedCourier()"
+                                class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2.5 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange"
+                            ></select>
+                        </div>
+
+                        <!-- Nombre y Teléfono del Cliente -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label for="orderCustomerName" class="block text-xs font-bold text-canai-blue mb-1">Nombre del Cliente *</label>
+                                <input
+                                    type="text"
+                                    id="orderCustomerName"
+                                    required
+                                    placeholder="Ej. Karina Espinal"
+                                    class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2.5 text-sm text-canai-blue focus:outline-none focus:border-canai-orange"
+                                >
+                            </div>
+                            <div>
+                                <label for="orderCustomerPhone" class="block text-xs font-bold text-canai-blue mb-1">Teléfono del Cliente (+1 RD) *</label>
+                                <input
+                                    type="tel"
+                                    id="orderCustomerPhone"
+                                    required
+                                    placeholder="Ej. 809-555-6290"
+                                    class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2.5 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Mapa Interactivo de Santiago de los Caballeros -->
+                        <div class="bg-canai-beige border border-canai-beigeDark rounded-2xl p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold uppercase text-canai-blue">
+                                    Pin GPS del Cliente (Santiago, RD)
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <span id="mapCoordsBadge" class="font-mono text-[11px] font-bold bg-canai-blue text-white px-2.5 py-0.5 rounded-md">
+                                        19.4517, -70.6970
+                                    </span>
+                                    <button type="button" onclick="adjustMapZoom(-0.15)" class="bg-canai-beigeCard hover:bg-canai-beigeDark border border-canai-beigeDark text-canai-blue font-extrabold text-xs px-2 py-0.5 rounded-md" title="Acercar zoom">
+                                        +
+                                    </button>
+                                    <button type="button" onclick="adjustMapZoom(0.15)" class="bg-canai-beigeCard hover:bg-canai-beigeDark border border-canai-beigeDark text-canai-blue font-extrabold text-xs px-2 py-0.5 rounded-md" title="Alejar zoom">
+                                        −
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Superficie Interactiva SVG + Pin Arrastrable -->
+                            <div
+                                id="santiagoInteractiveMap"
+                                class="relative w-full h-56 rounded-2xl border-2 border-canai-blue/30 santiago-map-grid overflow-hidden cursor-crosshair select-none touch-none"
+                            >
+                                <svg class="w-full h-full pointer-events-none" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true">
+                                    <path d="M0 72 L400 72" stroke="#0F2C59" stroke-opacity="0.22" stroke-width="5"/>
+                                    <path d="M0 152 L400 152" stroke="#0F2C59" stroke-opacity="0.22" stroke-width="5"/>
+                                    <path d="M135 0 L135 220" stroke="#0F2C59" stroke-opacity="0.20" stroke-width="5"/>
+                                    <path d="M275 0 L275 220" stroke="#0F2C59" stroke-opacity="0.20" stroke-width="5"/>
+
+                                    <text x="16" y="24" fill="#0F2C59" fill-opacity="0.72" font-size="10" font-weight="700">Los Jardines</text>
+                                    <text x="292" y="24" fill="#0F2C59" fill-opacity="0.72" font-size="10" font-weight="700">Villa Olga</text>
+                                    <text x="148" y="66" fill="#0F2C59" fill-opacity="0.65" font-size="9" font-weight="700">Av. Estrella Sadhalá</text>
+                                    <text x="16" y="198" fill="#0F2C59" fill-opacity="0.72" font-size="10" font-weight="700">Monumento / Centro</text>
+                                    <text x="285" y="198" fill="#0F2C59" fill-opacity="0.72" font-size="10" font-weight="700">La Esmeralda</text>
+                                    <text x="282" y="146" fill="#0F2C59" fill-opacity="0.65" font-size="9" font-weight="700">Av. 27 de Febrero</text>
+                                </svg>
+
+                                <!-- Punto de recogida de la empresa en el mapa -->
+                                <div class="absolute left-[24%] top-[62%] -translate-x-1/2 -translate-y-1/2 pointer-events-none flex flex-col items-center">
+                                    <span class="bg-canai-blue text-white text-[9px] font-extrabold px-2 py-0.5 rounded shadow whitespace-nowrap">
+                                        Recogida Empresa
+                                    </span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-canai-blue border-2 border-white mt-0.5"></span>
+                                </div>
+
+                                <!-- Pin GPS del Cliente (10% Naranja Energético) -->
+                                <div
+                                    id="clientLocationPin"
+                                    style="left: 68%; top: 38%;"
+                                    class="absolute -translate-x-1/2 -translate-y-full pointer-events-none flex flex-col items-center transition-all duration-100"
+                                >
+                                    <span class="bg-canai-orange text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow whitespace-nowrap">
+                                        Pin Cliente
+                                    </span>
+                                    <svg class="w-7 h-7 text-canai-orange drop-shadow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- Enlace Google Maps + Copiar / Abrir en Maps -->
+                            <div class="space-y-2">
+                                <label for="orderGoogleMapsUrl" class="block text-[11px] font-bold text-canai-blue">
+                                    Enlace de Google Maps *
+                                </label>
+                                <input
+                                    type="url"
+                                    id="orderGoogleMapsUrl"
+                                    required
+                                    value="https://www.google.com/maps/search/?api=1&query=19.4517,-70.6970"
+                                    class="w-full bg-canai-beigeCard border border-canai-beigeDark rounded-xl px-3 py-2 text-xs font-mono text-canai-blue focus:outline-none focus:border-canai-orange"
+                                >
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onclick="copyCurrentMapsLink()"
+                                        class="bg-canai-blue hover:bg-canai-blueLight text-white font-bold text-xs px-3.5 py-2 rounded-xl transition-colors"
+                                    >
+                                        Copiar Enlace
+                                    </button>
+                                    <a
+                                        id="previewGoogleMapsLinkBtn"
+                                        href="https://www.google.com/maps/search/?api=1&query=19.4517,-70.6970"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="bg-canai-orange hover:bg-canai-orangeHover text-white font-bold text-xs px-3.5 py-2 rounded-xl transition-colors"
+                                    >
+                                        Abrir en Maps ↗
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dirección Escrita y Referencia -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label for="orderStreetAddress" class="block text-xs font-bold text-canai-blue mb-1">Dirección Escrita *</label>
+                                <input
+                                    type="text"
+                                    id="orderStreetAddress"
+                                    required
+                                    placeholder="Ej. Calle 6 #19, Los Jardines"
+                                    class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2.5 text-sm text-canai-blue focus:outline-none focus:border-canai-orange"
+                                >
+                            </div>
+                            <div>
+                                <label for="orderAddressRef" class="block text-xs font-bold text-canai-blue mb-1">Punto de Referencia *</label>
+                                <input
+                                    type="text"
+                                    id="orderAddressRef"
+                                    required
+                                    placeholder="Ej. Casa azul frente al colmado"
+                                    class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2.5 text-sm text-canai-blue focus:outline-none focus:border-canai-orange"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Descripción del Paquete y Modalidad de Cobro (RD$) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label for="orderPackageDesc" class="block text-xs font-bold text-canai-blue mb-1">Descripción del Paquete *</label>
+                                <input
+                                    type="text"
+                                    id="orderPackageDesc"
+                                    required
+                                    placeholder="Ej. 2 cajas de repostería selladas"
+                                    class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2.5 text-sm text-canai-blue focus:outline-none focus:border-canai-orange"
+                                >
+                            </div>
+                            <div>
+                                <label for="orderPaymentMode" class="block text-xs font-bold text-canai-blue mb-1">Modalidad de Cobro (RD$) *</label>
+                                <select
+                                    id="orderPaymentMode"
+                                    onchange="toggleCodAmountField()"
+                                    class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2.5 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange"
+                                >
+                                    <option value="pagado">Pagado Previo (RD$ 0 a cobrar)</option>
+                                    <option value="contraentrega">Contra Entrega en RD$</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="codAmountContainer" class="hidden bg-canai-orangeSoft border border-canai-orange/35 rounded-2xl p-3.5">
+                            <label for="orderCodAmount" class="block text-xs font-bold text-canai-blue mb-1">
+                                Monto Contra Entrega (RD$) *
+                            </label>
+                            <input
+                                type="number"
+                                id="orderCodAmount"
+                                min="1"
+                                step="1"
+                                placeholder="Ej. 1650"
+                                class="w-full bg-canai-beigeCard border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm font-extrabold text-canai-blue focus:outline-none focus:border-canai-orange"
+                            >
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="w-full bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-sm sm:text-base py-3.5 px-6 rounded-2xl shadow-orange-cta transition-all flex items-center justify-center gap-2"
+                        >
+                            <span>Enviar Pedido con Pin GPS</span>
+                            <span>→</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Columna Derecha (5 cols): Mensajeros Disponibles y Política de Retorno Gratis RD$ 0 -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-canai-beigeCard border-2 border-canai-orange rounded-3xl p-5 shadow-card space-y-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-canai-orange">Respaldo CANAI</span>
+                        <h4 class="font-display font-extrabold text-base text-canai-blue">
+                            Retorno Gratis (RD$ 0) Si el Cliente No Recibe
+                        </h4>
+                        <p class="text-xs text-canai-blue/80 leading-relaxed">
+                            Si el destinatario no recibe su pedido, el mensajero lo devuelve a tu empresa en Santiago sin ningún costo adicional para tu comercio.
+                        </p>
+                    </div>
+
+                    <div class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-5 shadow-card space-y-3.5">
+                        <div class="flex items-center justify-between gap-2 border-b border-canai-beigeDark pb-3">
+                            <div>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-canai-orange">Flota Activa</span>
+                                <h4 class="font-display font-extrabold text-lg text-canai-blue">Mensajeros Disponibles</h4>
+                            </div>
+                            <span id="availableCouriersCountBadge" class="text-xs font-extrabold bg-canai-blue text-white px-3 py-1 rounded-full">
+                                0 mensajeros
+                            </span>
+                        </div>
+
+                        <div id="couriersDirectoryGrid" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             OPCIÓN 2: MIS PEDIDOS Y RETORNOS
+             ================================================================= -->
+        <section id="tabPanelPedidosRetornos" class="company-tab-panel hidden space-y-5">
+            <div class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-5 sm:p-6 shadow-card space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-canai-beigeDark pb-4">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Seguimiento y Trazabilidad</span>
+                        <h3 class="font-display font-extrabold text-xl text-canai-blue">Mis Pedidos y Retornos</h3>
+                    </div>
+                    <span id="companyOrdersTotalBadge" class="bg-canai-blue text-white font-display font-extrabold text-xs px-3.5 py-1.5 rounded-full">
+                        0 pedidos
+                    </span>
+                </div>
+
+                <!-- Buscador y Filtros de Estado -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+                    <div class="lg:col-span-5">
+                        <input
+                            type="search"
+                            id="ordersSearchInput"
+                            oninput="renderCompanyOrdersHistory()"
+                            placeholder="Buscar por #ID, cliente, referencia o mensajero..."
+                            class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-canai-blue focus:outline-none focus:border-canai-orange"
+                        >
+                    </div>
+                    <div class="lg:col-span-7 flex items-center gap-2 overflow-x-auto pb-1">
+                        <button type="button" data-status-filter="todos" onclick="setOrdersStatusFilter('todos')" class="order-status-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all">
+                            Todos
+                        </button>
+                        <button type="button" data-status-filter="en_camino" onclick="setOrdersStatusFilter('en_camino')" class="order-status-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all">
+                            En Camino
+                        </button>
+                        <button type="button" data-status-filter="entregado" onclick="setOrdersStatusFilter('entregado')" class="order-status-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all">
+                            Entregado
+                        </button>
+                        <button type="button" data-status-filter="retorno_gratis" onclick="setOrdersStatusFilter('retorno_gratis')" class="order-status-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all">
+                            Retorno Gratis RD$ 0
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Listado de Pedidos de la Empresa -->
+                <div id="companyOrdersHistoryBox" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             OPCIÓN 3: CHAT CON MENSAJERO
+             ================================================================= -->
+        <section id="tabPanelChatMensajero" class="company-tab-panel hidden space-y-5">
+            <div class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-5 sm:p-6 shadow-soft space-y-4 max-w-4xl mx-auto">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-canai-beigeDark pb-4">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Canal Directo en Tiempo Real</span>
+                        <h3 class="font-display font-extrabold text-xl text-canai-blue">Chat con Mensajero</h3>
+                        <p class="text-xs text-canai-blue/75 mt-0.5">
+                            Coordina referencias de entrega, cambios de ubicación GPS o devoluciones con tu mensajero.
+                        </p>
+                    </div>
+                    <select
+                        id="companyChatCourierSelect"
+                        onchange="renderCompanyLiveChat()"
+                        class="bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-xs font-bold text-canai-blue focus:outline-none focus:border-canai-orange"
+                    ></select>
+                </div>
+
+                <div id="companyLiveChatBox" class="bg-canai-beige border border-canai-beigeDark rounded-2xl p-4 h-72 overflow-y-auto custom-scroll space-y-2.5 text-xs"></div>
+
+                <form onsubmit="handleCompanySendChat(event)" class="flex items-center gap-2.5">
+                    <input
+                        type="text"
+                        id="companyChatInput"
+                        required
+                        placeholder="Escribe al mensajero (referencia, llegada, retorno)..."
+                        class="flex-1 bg-canai-beige border border-canai-beigeDark rounded-xl px-4 py-3 text-xs sm:text-sm text-canai-blue focus:outline-none focus:border-canai-orange"
+                    >
+                    <button
+                        type="submit"
+                        class="bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-bold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-orange-cta shrink-0 transition-all"
+                    >
+                        Enviar Mensaje
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             OPCIÓN 4: MI PERFIL DE EMPRESA (CONSULTA / SOLO LECTURA)
+             ================================================================= -->
+        <section id="tabPanelPerfilEmpresa" class="company-tab-panel hidden space-y-5">
+            <div class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-6 sm:p-7 shadow-card max-w-4xl mx-auto space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-canai-beigeDark pb-4">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Ficha Comercial Habilitada</span>
+                        <h3 class="font-display font-extrabold text-xl text-canai-blue">Mi Perfil de Empresa</h3>
+                        <p class="text-xs text-canai-blue/75 mt-0.5">
+                            Datos registrados y aprobados por el Administrador CANAI. Para modificarlos, solicítalo a administración.
+                        </p>
+                    </div>
+                    <span class="text-xs font-extrabold bg-canai-blue text-white px-3.5 py-1.5 rounded-full">
+                        Solo Lectura • Habilitada
+                    </span>
+                </div>
+
+                <dl id="companyProfileReadOnlyGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm"></dl>
+
+                <div class="bg-canai-beige border-2 border-canai-beigeDark rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <p class="font-display font-extrabold text-xs uppercase text-canai-orange">
+                            Soporte Directo del Propietario / Administrador
+                        </p>
+                        <p class="font-display font-extrabold text-base text-canai-blue">
+                            WhatsApp Administrador: <span data-admin-wa-display class="font-mono">+1 809 000 0000</span>
+                        </p>
+                        <p class="text-xs text-canai-blue/75">
+                            Escríbele para solicitar cambios en tu ficha comercial, coordinar retornos o reportar incidencias.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <a
+                            data-admin-wa-link
+                            href="https://wa.me/18090000000?text=Hola%20Administrador%20CANAI%2C%20necesito%20soporte%20para%20mi%20empresa."
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-xs py-2.5 px-4 rounded-xl shadow-orange-cta transition-all"
+                        >
+                            WhatsApp Admin ↗
+                        </a>
+                        <button
+                            type="button"
+                            onclick="openAdminWhatsappModal()"
+                            class="bg-canai-blue hover:bg-canai-blueLight text-white font-display font-bold text-xs py-2.5 px-3.5 rounded-xl transition-colors"
+                        >
+                            Editar Número
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-canai-orangeSoft border-2 border-canai-orange rounded-2xl p-4 sm:p-5 space-y-1.5">
+                    <p class="font-display font-extrabold text-sm text-canai-orange uppercase">
+                        Política de Retorno Gratis (RD$ 0)
+                    </p>
+                    <p class="text-xs sm:text-sm text-canai-blue leading-relaxed">
+                        Si un cliente no recibe o rechaza su pedido, <strong>CANAI</strong> devuelve el paquete a la dirección de recogida registrada de tu empresa <strong>sin cobro adicional (RD$ 0)</strong>.
+                    </p>
+                </div>
+
+                <div class="bg-canai-beige border border-canai-beigeDark rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="text-xs text-canai-blue">
+                        <p class="font-display font-extrabold text-sm">Soporte y Gestión de Cuenta</p>
+                        <p class="text-canai-blue/75 mt-0.5">Para cambios en tu ficha comercial o consultas de operación, escribe al Administrador CANAI.</p>
+                    </div>
+                    <a
+                        id="profileAdminWhatsappBtn"
+                        href="https://wa.me/18293704239?text=Hola%20Administrador%20CANAI%2C%20me%20comunico%20desde%20CANAI%20Empresas."
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="bg-canai-blue hover:bg-canai-blueLight text-white font-display font-extrabold text-xs px-4 py-2.5 rounded-xl text-center shrink-0 transition-colors"
+                    >
+                        WhatsApp Admin (829-370-4239) ↗
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Acceso Flotante Discreto de WhatsApp del Administrador -->
+    <a
+        id="floatingAdminWhatsappBtn"
+        href="https://wa.me/18293704239?text=Hola%20Administrador%20CANAI%2C%20me%20comunico%20desde%20CANAI%20Empresas."
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Contactar al Administrador CANAI por WhatsApp al 829-370-4239"
+        class="fixed bottom-5 left-5 z-40 bg-canai-blue hover:bg-canai-blueLight text-white border-2 border-canai-orange px-3.5 py-2.5 rounded-2xl shadow-soft flex items-center gap-2 text-xs font-display font-extrabold transition-all"
+    >
+        <span class="w-2.5 h-2.5 rounded-full bg-canai-orange shrink-0"></span>
+        <span>WhatsApp Admin</span>
+        <span class="hidden sm:inline font-mono text-[11px] text-canai-beigeDark">829-370-4239</span>
+    </a>
+
+    <!-- Notificación Toast Flotante -->
+    <div id="companyToast" class="fixed bottom-5 right-5 z-50 bg-canai-blue text-white border-2 border-canai-orange px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-bold opacity-0 pointer-events-none transition-all duration-300 translate-y-4 max-w-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-canai-orange shrink-0"></span>
+        <span id="companyToastText">Sincronizado con la red CANAI</span>
+    </div>
+
+    <!-- =====================================================================
+         LÓGICA COMPLETA DE CANAI EMPRESAS
+         ===================================================================== -->
+    <script>
+        // Claves de almacenamiento compartidas y propias de CANAI Empresas
+        const ADMIN_WHATSAPP_NUMBER = "829-370-4239";
+        const ADMIN_WHATSAPP_INTL = "18293704239";
+
+        const STORAGE_KEYS = {
+            adminCompanies: "canai_admin_companies",
+            companies: "canai_companies_registry",
+            legacyCompanies: "canai_companies_registry_v1",
+            session: "canai_company_active_session_v1",
+            orders: "canai_shared_orders",
+            messages: "canai_shared_messages",
+            couriers: "canai_couriers_list",
+            adminWhatsapp: "canai_admin_whatsapp_number"
+        };
+
+        const DEFAULT_ADMIN_WHATSAPP = "+1 809 000 0000";
+
+        const NETWORK_CHANNEL_NAME = "canai_network_channel";
+        const networkChannel = typeof BroadcastChannel !== "undefined"
+            ? new BroadcastChannel(NETWORK_CHANNEL_NAME)
+            : null;
+
+        // Empresas base precargadas solo para iniciar sesión y probar el flujo real de empresa
+        const INITIAL_COMPANIES = [
+            {
+                id: "emp-101",
+                name: "Repostería Dulce Sol",
+                rncSector: "RNC 130-88214-2 • Repostería & Postres",
+                phone: "809-555-1024",
+                manager: "Ana Patricia Gómez",
+                address: "Av. Juan Pablo Duarte #88, Plaza Comercial Local 4, Santiago",
+                pin: "1234",
+                status: "Habilitada"
+            },
+            {
+                id: "emp-102",
+                name: "Farmacia Bella Vista",
+                rncSector: "RNC 131-50922-7 • Salud y Farmacia",
+                phone: "829-555-3390",
+                manager: "Dr. Marcos Peña",
+                address: "Av. 27 de Febrero #210, Esq. Las Carreras, Santiago",
+                pin: "1234",
+                status: "Habilitada"
+            },
+            {
+                id: "emp-103",
+                name: "Boutique Moda Viva",
+                rncSector: "RNC 132-19405-1 • Tienda de Ropa y Accesorios",
+                phone: "849-555-7721",
+                manager: "Valeria Almonte",
+                address: "Calle El Sol #142, Segundo Nivel, Santiago",
+                pin: "1234",
+                status: "Habilitada"
+            }
+        ];
+
+        const INITIAL_COURIERS = [
+            {
+                id: "msg-1",
+                code: "CN-M01",
+                name: "Carlos Méndez",
+                phone: "809-555-9101",
+                pin: "5678",
+                vehicle: "Motocicleta",
+                zone: "Centro / Los Jardines / Villa Olga",
+                status: "Disponible"
+            },
+            {
+                id: "msg-2",
+                code: "CN-M02",
+                name: "Luis Ureña",
+                phone: "829-555-9202",
+                pin: "5678",
+                vehicle: "Scooter",
+                zone: "La Esmeralda / Gurabo / Pontezuela",
+                status: "Disponible"
+            },
+            {
+                id: "msg-3",
+                code: "CN-M03",
+                name: "Rafael Gómez",
+                phone: "849-555-9303",
+                pin: "5678",
+                vehicle: "Carro Compacto",
+                zone: "Monumento / Bella Vista / El Embrujo",
+                status: "En Ruta"
+            }
+        ];
+
+        const INITIAL_SHARED_ORDERS = [
+            {
+                id: "CN-9011",
+                companyId: "emp-101",
+                companyName: "Repostería Dulce Sol",
+                companyPhone: "809-555-1024",
+                pickupAddress: "Av. Juan Pablo Duarte #88, Plaza Comercial Local 4, Santiago",
+                courierId: "msg-1",
+                courierName: "Carlos Méndez",
+                courierPhone: "809-555-9101",
+                customerName: "Laura Jiménez",
+                customerPhone: "809-555-4418",
+                coords: "19.4542, -70.6915",
+                mapsUrl: "https://www.google.com/maps/search/?api=1&query=19.4542,-70.6915",
+                addressRef: "Villa Olga, Calle 3 #22, Portón Blanco",
+                packageDetail: "Bizcocho Suspiro 1/2 Libra + Caja Cupcakes",
+                paymentType: "contraentrega",
+                codAmount: 2450,
+                status: "en_ruta",
+                createdAt: "Hoy"
+            }
+        ];
+
+        const INITIAL_SHARED_MESSAGES = [
+            {
+                id: "msg-chat-1",
+                companyId: "emp-101",
+                courierId: "msg-1",
+                senderRole: "company",
+                senderName: "Repostería Dulce Sol",
+                text: "Hola Carlos, tenemos el pedido #CN-9011 listo para recoger en nuestro local.",
+                time: "02:15 PM"
+            },
+            {
+                id: "msg-chat-2",
+                companyId: "emp-101",
+                courierId: "msg-1",
+                senderRole: "courier",
+                senderName: "Carlos Méndez",
+                text: "¡Recibido! Estoy disponible y paso a recogerlo con el pin GPS.",
+                time: "02:16 PM"
+            }
+        ];
+
+        let companies = [];
+        let couriers = [];
+        let sharedOrders = [];
+        let sharedMessages = [];
+        let activeCompanyId = null;
+        let adminWhatsappNumber = DEFAULT_ADMIN_WHATSAPP;
+        let currentCompanyTab = "nuevo_envio";
+        let currentOrdersStatusFilter = "todos";
+
+        let mapZoomSpan = 0.0320;
+        let isDraggingClientPin = false;
+
+        function extractDigits(phone) {
+            return (phone || "").replace(/\D/g, "");
+        }
+
+        function normalizeRdPhone10(phone) {
+            return extractDigits(phone).slice(-10);
+        }
+
+        function normalizeCompanyRecord(raw, idx = 0) {
+            return {
+                id: raw.id || `emp-${idx + 1}`,
+                name: raw.name || raw.businessName || "Empresa Aliada",
+                rncSector: raw.rncSector || raw.sector || raw.rnc || "Comercio Aliado • Santiago, RD",
+                phone: raw.phone || raw.contactPhone || "809-555-0000",
+                manager: raw.manager || raw.contactPerson || "Encargado de Turno",
+                address: raw.address || raw.pickupAddress || "Santiago de los Caballeros, RD",
+                pin: String(raw.pin || raw.accessPin || "1234"),
+                status: raw.status || "Habilitada"
+            };
+        }
+
+        // Lee empresas registradas por el administrador desde canai_admin_companies o canai_companies_registry
+        function resolveAdminRegisteredCompanies() {
+            const keysToCheck = [STORAGE_KEYS.adminCompanies, STORAGE_KEYS.companies, STORAGE_KEYS.legacyCompanies];
+            for (const key of keysToCheck) {
+                const raw = localStorage.getItem(key);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed.map(normalizeCompanyRecord);
+                    }
+                }
+            }
+            return null;
+        }
+
+        function loadNetworkState() {
+            try {
+                const adminList = resolveAdminRegisteredCompanies();
+                if (adminList && adminList.length > 0) {
+                    companies = adminList;
+                } else {
+                    companies = INITIAL_COMPANIES.map(normalizeCompanyRecord);
+                    localStorage.setItem(STORAGE_KEYS.adminCompanies, JSON.stringify(companies));
+                    localStorage.setItem(STORAGE_KEYS.companies, JSON.stringify(companies));
+                }
+
+                const rawCouriers = localStorage.getItem(STORAGE_KEYS.couriers);
+                couriers = rawCouriers ? JSON.parse(rawCouriers) : [...INITIAL_COURIERS];
+                if (!rawCouriers) {
+                    localStorage.setItem(STORAGE_KEYS.couriers, JSON.stringify(couriers));
+                }
+
+                const rawOrders = localStorage.getItem(STORAGE_KEYS.orders);
+                sharedOrders = rawOrders ? JSON.parse(rawOrders) : [...INITIAL_SHARED_ORDERS];
+                if (!rawOrders) {
+                    localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(sharedOrders));
+                }
+
+                const rawMessages = localStorage.getItem(STORAGE_KEYS.messages);
+                sharedMessages = rawMessages ? JSON.parse(rawMessages) : [...INITIAL_SHARED_MESSAGES];
+                if (!rawMessages) {
+                    localStorage.setItem(STORAGE_KEYS.messages, JSON.stringify(sharedMessages));
+                }
+
+                activeCompanyId = localStorage.getItem(STORAGE_KEYS.session) || null;
+                const savedWa = (localStorage.getItem(STORAGE_KEYS.adminWhatsapp) || "").trim();
+                adminWhatsappNumber = savedWa || DEFAULT_ADMIN_WHATSAPP;
+            } catch (err) {
+                console.error("Error cargando datos de CANAI Empresas:", err);
+                companies = INITIAL_COMPANIES.map(normalizeCompanyRecord);
+                couriers = [...INITIAL_COURIERS];
+                sharedOrders = [...INITIAL_SHARED_ORDERS];
+                sharedMessages = [...INITIAL_SHARED_MESSAGES];
+                activeCompanyId = null;
+                adminWhatsappNumber = DEFAULT_ADMIN_WHATSAPP;
+            }
+        }
+
+        function saveNetworkState(emitBroadcast = true) {
+            try {
+                localStorage.setItem(STORAGE_KEYS.adminCompanies, JSON.stringify(companies));
+                localStorage.setItem(STORAGE_KEYS.companies, JSON.stringify(companies));
+                localStorage.setItem(STORAGE_KEYS.couriers, JSON.stringify(couriers));
+                localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(sharedOrders));
+                localStorage.setItem(STORAGE_KEYS.messages, JSON.stringify(sharedMessages));
+                localStorage.setItem(STORAGE_KEYS.adminWhatsapp, adminWhatsappNumber);
+
+                if (activeCompanyId) {
+                    localStorage.setItem(STORAGE_KEYS.session, activeCompanyId);
+                } else {
+                    localStorage.removeItem(STORAGE_KEYS.session);
+                }
+
+                if (emitBroadcast && networkChannel) {
+                    networkChannel.postMessage({
+                        origin: "CANAI_EMPRESAS",
+                        ts: Date.now()
+                    });
+                }
+            } catch (err) {
+                console.error("Error guardando datos en localStorage:", err);
+            }
+        }
+
+        function formatAdminWhatsappDisplay(rawPhone) {
+            const digits = extractDigits(rawPhone || DEFAULT_ADMIN_WHATSAPP);
+            if (!digits) return DEFAULT_ADMIN_WHATSAPP;
+            const intlDigits = digits.length === 10 ? "1" + digits : digits;
+            if (intlDigits.length === 11 && intlDigits.startsWith("1")) {
+                const area = intlDigits.slice(1, 4);
+                const mid = intlDigits.slice(4, 7);
+                const last = intlDigits.slice(7, 11);
+                return `+1 ${area} ${mid} ${last}`;
+            }
+            return `+${intlDigits}`;
+        }
+
+        function toAdminWhatsappDigits(rawPhone) {
+            const digits = extractDigits(rawPhone || DEFAULT_ADMIN_WHATSAPP);
+            if (!digits) return "18090000000";
+            return digits.length === 10 ? "1" + digits : digits;
+        }
+
+        function buildAdminContextualMessage() {
+            const activeCompany = companies.find(c => c.id === activeCompanyId);
+            if (activeCompany) {
+                return `Hola Administrador CANAI, me comunico desde CANAI Empresas. Comercio: ${activeCompany.name} (+1 ${activeCompany.phone}) en ${activeCompany.address}.`;
+            }
+            return "Hola Administrador CANAI, me comunico desde CANAI Empresas para solicitar información o alta de mi comercio.";
+        }
+
+        function refreshAdminWhatsappLinks() {
+            const displayLabel = formatAdminWhatsappDisplay(adminWhatsappNumber);
+            const waDigits = toAdminWhatsappDigits(adminWhatsappNumber);
+            const contextualMsg = encodeURIComponent(buildAdminContextualMessage());
+            const href = `https://wa.me/${waDigits}?text=${contextualMsg}`;
+
+            document.querySelectorAll("[data-admin-wa-display]").forEach(el => {
+                el.textContent = displayLabel;
+            });
+
+            document.querySelectorAll("[data-admin-wa-link]").forEach(anchor => {
+                anchor.href = href;
+            });
+        }
+
+        function openAdminWhatsappModal() {
+            document.getElementById("adminWhatsappInput").value = formatAdminWhatsappDisplay(adminWhatsappNumber);
+            document.getElementById("adminWhatsappModal").classList.remove("hidden");
+        }
+
+        function closeAdminWhatsappModal() {
+            document.getElementById("adminWhatsappModal").classList.add("hidden");
+        }
+
+        function handleSaveAdminWhatsappNumber(event) {
+            event.preventDefault();
+            const rawInput = document.getElementById("adminWhatsappInput").value.trim();
+            const digits = extractDigits(rawInput);
+            if (digits.length < 10) {
+                showToast("Ingresa un número válido de al menos 10 dígitos");
+                return;
+            }
+            adminWhatsappNumber = formatAdminWhatsappDisplay(rawInput);
+            saveNetworkState(true);
+            refreshAdminWhatsappLinks();
+            closeAdminWhatsappModal();
+            showToast(`WhatsApp del Administrador actualizado: ${adminWhatsappNumber}`);
+        }
+
+        function resetAdminWhatsappDefault() {
+            adminWhatsappNumber = DEFAULT_ADMIN_WHATSAPP;
+            saveNetworkState(true);
+            refreshAdminWhatsappLinks();
+            closeAdminWhatsappModal();
+            showToast(`Restablecido a ${DEFAULT_ADMIN_WHATSAPP}`);
+        }
+
+        function formatWaLink(phone, messageText) {
+            const digits = extractDigits(phone);
+            const intl = digits.length === 11 && digits.startsWith("1") ? digits : "1" + digits;
+            return `https://wa.me/${intl}?text=${encodeURIComponent(messageText)}`;
+        }
+
+        function refreshAdminWhatsappLinks(company = null) {
+            const contextMsg = company
+                ? `Hola Administrador CANAI, me comunico desde CANAI Empresas como "${company.name}" (+1 ${company.phone}, ${company.address}).`
+                : `Hola Administrador CANAI, me comunico desde CANAI Empresas (Santiago, RD) para solicitar soporte o alta de empresa.`;
+
+            const adminHref = `https://wa.me/${ADMIN_WHATSAPP_INTL}?text=${encodeURIComponent(contextMsg)}`;
+            ["loginAdminWhatsappBtn", "dashAdminWhatsappBtn", "profileAdminWhatsappBtn", "floatingAdminWhatsappBtn"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.href = adminHref;
+            });
+        }
+
+        // 1. INICIO DE SESIÓN DE EMPRESA HABILITADA
+        function showCompanyAuthAlert(title, message) {
+            document.getElementById("companyAuthAlertTitle").textContent = title;
+            document.getElementById("companyAuthAlertText").textContent = message;
+            document.getElementById("companyAuthAlert").classList.remove("hidden");
+        }
+
+        function hideCompanyAuthAlert() {
+            document.getElementById("companyAuthAlert").classList.add("hidden");
+        }
+
+        async function handleCompanyLogin(event) {
+            event.preventDefault(); hideCompanyAuthAlert();
+            const email = document.getElementById("loginCompanyPhone").value.trim();
+            const password = document.getElementById("loginCompanyPin").value;
+            try {
+                const cred = await canaiAuth.signInWithEmailAndPassword(email, password);
+                const profile = await canaiGetProfile(cred.user);
+                if (profile.role !== "company") throw new Error("Esta cuenta no está autorizada para CANAI Empresas.");
+                if (!profile.entityId) throw new Error("Falta entityId en users/" + cred.user.uid + ". El administrador debe vincular esta cuenta con la empresa.");
+                loadNetworkState();
+                const company = companies.find(c => String(c.id) === String(profile.entityId));
+                if (!company) throw new Error("No se encontró la ficha de empresa vinculada. Verifica entityId.");
+                activeCompanyId = company.id; document.getElementById("companyLoginForm").reset();
+                saveNetworkState(false); renderCompanyAppView(); setCompanySectionTab(currentCompanyTab); refreshAdminWhatsappLinks();
+            } catch (err) {
+                await canaiAuth.signOut().catch(()=>{});
+                showCompanyAuthAlert("No se pudo iniciar sesión", err.code === "auth/invalid-credential" ? "Correo o contraseña incorrectos." : (err.message || "Verifica tu conexión y configuración."));
+            }
+        }
+
+        function logoutCompanySession() {
+            activeCompanyId = null;
+            saveNetworkState(false);
+            canaiAuth.signOut().finally(() => renderCompanyAppView());
+        }
+
+        // NAVEGACIÓN ENTRE LAS 4 OPCIONES DE EMPRESA
+        function setCompanySectionTab(tabName) {
+            currentCompanyTab = tabName;
+
+            const panelMap = {
+                nuevo_envio: "tabPanelNuevoEnvio",
+                pedidos_retornos: "tabPanelPedidosRetornos",
+                chat_mensajero: "tabPanelChatMensajero",
+                perfil_empresa: "tabPanelPerfilEmpresa"
+            };
+
+            Object.entries(panelMap).forEach(([key, panelId]) => {
+                document.getElementById(panelId).classList.toggle("hidden", key !== tabName);
+            });
+
+            document.querySelectorAll(".company-nav-tab").forEach(btn => {
+                const isActive = btn.dataset.companyTab === tabName;
+                btn.className = isActive
+                    ? "company-nav-tab py-3 px-3.5 rounded-xl font-display font-extrabold text-xs sm:text-sm bg-canai-orange text-white shadow-orange-cta transition-all text-center"
+                    : "company-nav-tab py-3 px-3.5 rounded-xl font-display font-extrabold text-xs sm:text-sm bg-canai-beige text-canai-blue hover:bg-canai-beigeDark border border-canai-beigeDark transition-all text-center";
+            });
+
+            const activeCompany = companies.find(c => c.id === activeCompanyId);
+            if (activeCompany) {
+                if (tabName === "pedidos_retornos") renderCompanyOrdersHistory(activeCompany);
+                if (tabName === "chat_mensajero") renderCompanyLiveChat();
+                if (tabName === "perfil_empresa") renderCompanyProfileReadOnly(activeCompany);
+            }
+        }
+
+        // RENDER GENERAL DE VISTA
+        function renderCompanyAppView() {
+            const authSection = document.getElementById("companyAuthSection");
+            const dashSection = document.getElementById("companyDashboardSection");
+            const logoutBtn = document.getElementById("logoutCompanyBtn");
+            const activeBadge = document.getElementById("headerActiveCompanyBadge");
+            const subtitle = document.getElementById("headerCompanySubtitle");
+
+            const activeCompany = companies.find(c => c.id === activeCompanyId) || null;
+            refreshAdminWhatsappLinks(activeCompany);
+
+            if (!activeCompany) {
+                authSection.classList.remove("hidden");
+                dashSection.classList.add("hidden");
+                logoutBtn.classList.add("hidden");
+                activeBadge.classList.add("hidden");
+                subtitle.textContent = "Santiago de los Caballeros, RD • Portal Exclusivo de Empresas Aliadas";
+                return;
+            }
+
+            authSection.classList.add("hidden");
+            dashSection.classList.remove("hidden");
+            logoutBtn.classList.remove("hidden");
+            activeBadge.classList.remove("hidden");
+
+            document.getElementById("headerCompanyNameText").textContent = activeCompany.name;
+            subtitle.textContent = `${activeCompany.name} • +1 ${activeCompany.phone}`;
+
+            renderCompanySummary(activeCompany);
+            renderCouriersDirectory(activeCompany);
+            renderCourierSelectors();
+            renderCompanyLiveChat();
+            renderCompanyOrdersHistory(activeCompany);
+            renderCompanyProfileReadOnly(activeCompany);
+            setCompanySectionTab(currentCompanyTab);
+        }
+
+        function renderCompanySummary(company) {
+            document.getElementById("dashCompanySectorBadge").textContent = company.rncSector;
+            document.getElementById("dashCompanyNameTitle").textContent = company.name;
+            document.getElementById("dashCompanyDetailsText").textContent =
+                `Encargado: ${company.manager} • Tel: +1 ${company.phone} • Recogida: ${company.address}`;
+
+            const mine = sharedOrders.filter(o => o.companyId === company.id);
+            const activeCount = mine.filter(o => !["entregada", "retornado_gratis"].includes(o.status)).length;
+            const deliveredCount = mine.filter(o => o.status === "entregada").length;
+            const returnsCount = mine.filter(o => ["retorno_curso", "retornado_gratis"].includes(o.status)).length;
+
+            document.getElementById("dashActiveOrdersCount").textContent = activeCount;
+            document.getElementById("dashDeliveredOrdersCount").textContent = deliveredCount;
+            document.getElementById("dashReturnsCount").textContent = returnsCount;
+        }
+
+        // MENSAJEROS DISPONIBLES
+        function renderCouriersDirectory(company) {
+            document.getElementById("availableCouriersCountBadge").textContent =
+                `${couriers.length} ${couriers.length === 1 ? "mensajero" : "mensajeros"}`;
+
+            const currentCoords = document.getElementById("mapCoordsBadge").textContent;
+            const currentMapsUrl = document.getElementById("orderGoogleMapsUrl").value;
+
+            const grid = document.getElementById("couriersDirectoryGrid");
+            if (couriers.length === 0) {
+                grid.innerHTML = `<p class="text-xs text-canai-blue/75 bg-canai-beige rounded-2xl p-4 text-center">No hay mensajeros disponibles en la red en este momento.</p>`;
+                return;
+            }
+
+            grid.innerHTML = couriers.map(courier => {
+                const waMessage =
+                    `Hola *${courier.name}*, te escribe *${company.name}* (+1 ${company.phone}) desde *CANAI Empresas*. ` +
+                    `Recogida en: ${company.address}. Pin GPS de entrega: ${currentCoords} (${currentMapsUrl}).`;
+                const waHref = formatWaLink(courier.phone, waMessage);
+
+                const isAvailable = courier.status === "Disponible";
+                const statusBadgeCls = isAvailable
+                    ? "bg-canai-orange text-white"
+                    : "bg-canai-blue text-white";
+
+                return `
+                    <div class="bg-canai-beige border border-canai-beigeDark rounded-2xl p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono text-[11px] font-extrabold bg-canai-blue text-white px-2 py-0.5 rounded">${courier.code}</span>
+                                    <h5 class="font-display font-extrabold text-sm text-canai-blue">${courier.name}</h5>
+                                </div>
+                                <p class="text-xs text-canai-blue/80 mt-1">${courier.vehicle} • +1 ${courier.phone}</p>
+                                <p class="text-[11px] text-canai-blue/70">${courier.zone}</p>
+                            </div>
+                            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shrink-0 ${statusBadgeCls}">${courier.status}</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-canai-beigeDark text-xs">
+                            <a
+                                href="tel:+1${extractDigits(courier.phone)}"
+                                class="bg-canai-blue hover:bg-canai-blueLight text-white font-bold py-1.5 px-2 rounded-xl text-center transition-colors"
+                            >
+                                Llamar
+                            </a>
+                            <a
+                                href="${waHref}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="bg-canai-orange hover:bg-canai-orangeHover text-white font-bold py-1.5 px-2 rounded-xl text-center transition-colors"
+                            >
+                                WhatsApp
+                            </a>
+                            <button
+                                type="button"
+                                onclick="selectCourierForDispatch('${courier.id}')"
+                                class="bg-canai-beigeCard hover:bg-canai-beigeDark border border-canai-blue/25 text-canai-blue font-extrabold py-1.5 px-2 rounded-xl transition-colors"
+                            >
+                                Asignar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function selectCourierForDispatch(courierId) {
+            const orderSelect = document.getElementById("orderCourierSelect");
+            const chatSelect = document.getElementById("companyChatCourierSelect");
+            if (orderSelect && couriers.some(m => m.id === courierId)) {
+                orderSelect.value = courierId;
+            }
+            if (chatSelect && couriers.some(m => m.id === courierId)) {
+                chatSelect.value = courierId;
+                renderCompanyLiveChat();
+            }
+            const courier = couriers.find(m => m.id === courierId);
+            if (courier) {
+                showToast(`Mensajero seleccionado: ${courier.name} (${courier.code})`);
+            }
+        }
+
+        function renderCourierSelectors() {
+            const orderSelect = document.getElementById("orderCourierSelect");
+            const chatSelect = document.getElementById("companyChatCourierSelect");
+
+            const prevOrderVal = orderSelect.value;
+            const prevChatVal = chatSelect.value;
+
+            const availableFirst = [...couriers].sort((a, b) =>
+                a.status === "Disponible" && b.status !== "Disponible" ? -1 : 0
+            );
+
+            const autoOption = availableFirst.length > 0
+                ? `<option value="AUTO">Asignación Automática (Recomendado: ${availableFirst[0].name} • ${availableFirst[0].code})</option>`
+                : `<option value="">Sin mensajeros disponibles</option>`;
+
+            const manualOptions = couriers.map(m =>
+                `<option value="${m.id}">${m.name} (${m.code} • ${m.status})</option>`
+            ).join("");
+
+            orderSelect.innerHTML = autoOption + manualOptions;
+            chatSelect.innerHTML = manualOptions || `<option value="">Sin mensajeros disponibles</option>`;
+
+            if (prevOrderVal && (prevOrderVal === "AUTO" || couriers.some(m => m.id === prevOrderVal))) {
+                orderSelect.value = prevOrderVal;
+            } else if (availableFirst.length > 0) {
+                orderSelect.value = "AUTO";
+            }
+
+            if (prevChatVal && couriers.some(m => m.id === prevChatVal)) {
+                chatSelect.value = prevChatVal;
+            } else if (availableFirst.length > 0) {
+                chatSelect.value = availableFirst[0].id;
+            }
+        }
+
+        function resolveSelectedCourier() {
+            const selected = document.getElementById("orderCourierSelect").value;
+            if (!selected) return null;
+            if (selected === "AUTO") {
+                return couriers.find(m => m.status === "Disponible") || couriers[0] || null;
+            }
+            return couriers.find(m => m.id === selected) || couriers[0] || null;
+        }
+
+        function syncChatWithSelectedCourier() {
+            const courier = resolveSelectedCourier();
+            const chatSelect = document.getElementById("companyChatCourierSelect");
+            if (courier && chatSelect) {
+                chatSelect.value = courier.id;
+                renderCompanyLiveChat();
+            }
+        }
+
+        // OPCIÓN 1: MAPA GPS INTERACTIVO Y CREACIÓN DE PEDIDO
+        function initSantiagoInteractiveMap() {
+            const mapEl = document.getElementById("santiagoInteractiveMap");
+            if (!mapEl) return;
+
+            const updatePinFromPointer = (clientX, clientY) => {
+                const rect = mapEl.getBoundingClientRect();
+                const xPct = Math.max(10, Math.min(90, ((clientX - rect.left) / rect.width) * 100));
+                const yPct = Math.max(16, Math.min(90, ((clientY - rect.top) / rect.height) * 100));
+
+                const pin = document.getElementById("clientLocationPin");
+                pin.style.left = `${xPct.toFixed(1)}%`;
+                pin.style.top = `${yPct.toFixed(1)}%`;
+
+                const latCenter = 19.4517;
+                const lngCenter = -70.6970;
+                const lat = (latCenter + (0.5 - yPct / 100) * mapZoomSpan).toFixed(4);
+                const lng = (lngCenter + (xPct / 100 - 0.5) * (mapZoomSpan * 1.18)).toFixed(4);
+
+                const coordsText = `${lat}, ${lng}`;
+                const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+                document.getElementById("mapCoordsBadge").textContent = coordsText;
+                document.getElementById("orderGoogleMapsUrl").value = mapsUrl;
+                document.getElementById("previewGoogleMapsLinkBtn").href = mapsUrl;
+
+                const company = companies.find(c => c.id === activeCompanyId);
+                if (company) {
+                    renderCouriersDirectory(company);
+                }
+            };
+
+            mapEl.addEventListener("pointerdown", (e) => {
+                isDraggingClientPin = true;
+                mapEl.setPointerCapture(e.pointerId);
+                updatePinFromPointer(e.clientX, e.clientY);
+            });
+
+            mapEl.addEventListener("pointermove", (e) => {
+                if (!isDraggingClientPin) return;
+                updatePinFromPointer(e.clientX, e.clientY);
+            });
+
+            mapEl.addEventListener("pointerup", (e) => {
+                if (isDraggingClientPin) {
+                    isDraggingClientPin = false;
+                    mapEl.releasePointerCapture(e.pointerId);
+                }
+            });
+        }
+
+        function adjustMapZoom(deltaSpan) {
+            mapZoomSpan = Math.max(0.0120, Math.min(0.0650, +(mapZoomSpan + deltaSpan).toFixed(4)));
+            const pin = document.getElementById("clientLocationPin");
+            const xPct = parseFloat(pin.style.left) || 68;
+            const yPct = parseFloat(pin.style.top) || 38;
+
+            const lat = (19.4517 + (0.5 - yPct / 100) * mapZoomSpan).toFixed(4);
+            const lng = (-70.6970 + (xPct / 100 - 0.5) * (mapZoomSpan * 1.18)).toFixed(4);
+            const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+            document.getElementById("mapCoordsBadge").textContent = `${lat}, ${lng}`;
+            document.getElementById("orderGoogleMapsUrl").value = mapsUrl;
+            document.getElementById("previewGoogleMapsLinkBtn").href = mapsUrl;
+            showToast(`Zoom del mapa actualizado (${lat}, ${lng})`);
+        }
+
+        function copyCurrentMapsLink() {
+            const urlInput = document.getElementById("orderGoogleMapsUrl");
+            const linkText = urlInput.value.trim();
+            if (!linkText) return;
+
+            urlInput.select();
+            try {
+                document.execCommand("copy");
+                showToast("Enlace de Google Maps copiado");
+            } catch (e) {
+                showToast("Enlace listo para copiar en el campo");
+            }
+        }
+
+        function toggleCodAmountField() {
+            const mode = document.getElementById("orderPaymentMode").value;
+            const box = document.getElementById("codAmountContainer");
+            const input = document.getElementById("orderCodAmount");
+            const isCod = mode === "contraentrega";
+            box.classList.toggle("hidden", !isCod);
+            input.required = isCod;
+            if (!isCod) {
+                input.value = "";
+            }
+        }
+
+        function handleCreateOrder(event) {
+            event.preventDefault();
+            const company = companies.find(c => c.id === activeCompanyId);
+            if (!company) return;
+
+            const courier = resolveSelectedCourier();
+            if (!courier) {
+                showToast("No hay mensajeros disponibles para asignar");
+                return;
+            }
+
+            const customerName = document.getElementById("orderCustomerName").value.trim();
+            const customerPhone = document.getElementById("orderCustomerPhone").value.trim();
+            const coords = document.getElementById("mapCoordsBadge").textContent;
+            const mapsUrl = document.getElementById("orderGoogleMapsUrl").value.trim();
+            const streetAddress = document.getElementById("orderStreetAddress").value.trim();
+            const addressRef = document.getElementById("orderAddressRef").value.trim();
+            const packageDetail = document.getElementById("orderPackageDesc").value.trim();
+            const paymentType = document.getElementById("orderPaymentMode").value;
+            const codAmount = paymentType === "contraentrega"
+                ? Math.max(0, parseFloat(document.getElementById("orderCodAmount").value || "0"))
+                : 0;
+
+            const newOrder = {
+                id: "CN-" + Math.floor(1000 + Math.random() * 9000),
+                companyId: company.id,
+                companyName: company.name,
+                companyPhone: company.phone,
+                pickupAddress: company.address,
+                courierId: courier.id,
+                courierName: courier.name,
+                courierPhone: courier.phone,
+                customerName,
+                customerPhone,
+                coords,
+                mapsUrl,
+                addressRef: `${streetAddress} (${addressRef})`,
+                packageDetail,
+                paymentType,
+                codAmount,
+                status: "enviada",
+                createdAt: new Date().toLocaleTimeString("es-DO", { hour: "2-digit", minute: "2-digit" })
+            };
+
+            sharedOrders.unshift(newOrder);
+
+            sharedMessages.push({
+                id: "msg-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+                companyId: company.id,
+                courierId: courier.id,
+                senderRole: "company",
+                senderName: company.name,
+                text: `Nuevo pedido #${newOrder.id} enviado con Pin GPS (${coords}) para ${customerName} — ${newOrder.addressRef}.`,
+                time: new Date().toLocaleTimeString("es-DO", { hour: "2-digit", minute: "2-digit" })
+            });
+
+            saveNetworkState(true);
+
+            document.getElementById("orderCustomerName").value = "";
+            document.getElementById("orderCustomerPhone").value = "";
+            document.getElementById("orderStreetAddress").value = "";
+            document.getElementById("orderAddressRef").value = "";
+            document.getElementById("orderPackageDesc").value = "";
+            document.getElementById("orderPaymentMode").value = "pagado";
+            toggleCodAmountField();
+
+            renderCompanyAppView();
+            showToast(`Pedido #${newOrder.id} enviado a ${courier.name}`);
+        }
+
+        // OPCIÓN 2: MIS PEDIDOS Y RETORNOS
+        function setOrdersStatusFilter(filterKey) {
+            currentOrdersStatusFilter = filterKey;
+            const activeCompany = companies.find(c => c.id === activeCompanyId);
+            if (activeCompany) {
+                renderCompanyOrdersHistory(activeCompany);
+            }
+        }
+
+        function getCompanyStatusBadge(status) {
+            const map = {
+                enviada: { label: "En Camino", cls: "bg-canai-orange text-white" },
+                aceptada: { label: "En Camino", cls: "bg-canai-orange text-white" },
+                asignado: { label: "En Camino", cls: "bg-canai-orange text-white" },
+                recogida: { label: "En Camino", cls: "bg-canai-orange text-white" },
+                en_ruta: { label: "En Camino", cls: "bg-canai-orange text-white" },
+                entregada: { label: "Entregado", cls: "bg-canai-blue text-white" },
+                retorno_curso: { label: "Retorno Gratis RD$ 0", cls: "bg-canai-orange text-white" },
+                retornado_gratis: { label: "Retorno Gratis RD$ 0", cls: "bg-canai-blue text-white" }
+            };
+            return map[status] || map.enviada;
+        }
+
+        function matchesOrderStatusFilter(order, filterKey) {
+            if (filterKey === "todos") return true;
+            if (filterKey === "en_camino") {
+                return !["entregada", "retorno_curso", "retornado_gratis"].includes(order.status);
+            }
+            if (filterKey === "entregado") {
+                return order.status === "entregada";
+            }
+            if (filterKey === "retorno_gratis") {
+                return ["retorno_curso", "retornado_gratis"].includes(order.status);
+            }
+            return true;
+        }
+
+        function renderCompanyOrdersHistory(companyParam) {
+            const company = companyParam || companies.find(c => c.id === activeCompanyId);
+            if (!company) return;
+
+            document.querySelectorAll(".order-status-filter-btn").forEach(btn => {
+                const active = btn.dataset.statusFilter === currentOrdersStatusFilter;
+                btn.className = active
+                    ? "order-status-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-canai-orange text-white shadow-orange-cta transition-all"
+                    : "order-status-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-canai-beige text-canai-blue hover:bg-canai-beigeDark border border-canai-beigeDark transition-all";
+            });
+
+            const searchTerm = (document.getElementById("ordersSearchInput")?.value || "").trim().toLowerCase();
+
+            const myOrders = sharedOrders.filter(o => {
+                if (o.companyId !== company.id) return false;
+                if (!matchesOrderStatusFilter(o, currentOrdersStatusFilter)) return false;
+                if (!searchTerm) return true;
+                const haystack = `${o.id} ${o.customerName} ${o.addressRef} ${o.courierName} ${o.packageDetail} ${o.coords || ""}`.toLowerCase();
+                return haystack.includes(searchTerm);
+            });
+
+            document.getElementById("companyOrdersTotalBadge").textContent =
+                `${myOrders.length} ${myOrders.length === 1 ? "pedido" : "pedidos"}`;
+
+            const container = document.getElementById("companyOrdersHistoryBox");
+            if (myOrders.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-canai-beige border border-canai-beigeDark rounded-2xl p-6 text-center text-xs text-canai-blue/75">
+                        No hay envíos que coincidan con el filtro seleccionado.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = myOrders.map(order => {
+                const badge = getCompanyStatusBadge(order.status);
+                const isReturn = order.status === "retorno_curso" || order.status === "retornado_gratis";
+                const waCourierUrl = formatWaLink(
+                    order.courierPhone,
+                    `Hola *${order.courierName}*, te contacta *${company.name}* por el pedido #${order.id} para ${order.customerName}.`
+                );
+
+                return `
+                    <article class="bg-canai-beige border-2 ${isReturn ? "border-canai-orange" : "border-canai-beigeDark"} rounded-2xl p-4 space-y-2.5 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono font-extrabold bg-canai-blue text-white px-2 py-0.5 rounded">#${order.id}</span>
+                                <span class="font-display font-extrabold text-sm text-canai-blue">${order.customerName}</span>
+                            </div>
+                            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${badge.cls}">
+                                ${badge.label}
+                            </span>
+                        </div>
+
+                        <p class="text-canai-blue"><strong>Cliente:</strong> ${order.customerName} (+1 ${order.customerPhone})</p>
+                        <p class="text-canai-blue"><strong>Mensajero:</strong> ${order.courierName} (${order.courierPhone})</p>
+                        <p class="text-canai-blue">
+                            <strong>Ubicación / GPS:</strong> ${order.addressRef} • <span class="font-mono">${order.coords || "19.4517, -70.6970"}</span> •
+                            <a href="${order.mapsUrl}" target="_blank" rel="noopener noreferrer" class="text-canai-orange font-extrabold underline">
+                                Abrir en Maps ↗
+                            </a>
+                        </p>
+                        <p class="text-canai-blue">
+                            <strong>Paquete:</strong> ${order.packageDetail} •
+                            <strong>${order.paymentType === "contraentrega"
+                                ? `Contra entrega: RD$ ${Number(order.codAmount || 0).toLocaleString("es-DO")}`
+                                : "Pagado previo (RD$ 0)"}</strong>
+                        </p>
+
+                        ${isReturn ? `
+                            <div class="bg-canai-orangeSoft border border-canai-orange/35 rounded-xl px-3 py-2 text-[11px] font-extrabold text-canai-blue">
+                                Retorno Gratis RD$ 0: el mensajero reportó que el cliente no recibió y la devolución no tiene costo extra para tu empresa.
+                            </div>
+                        ` : ""}
+
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <a href="tel:+1${extractDigits(order.courierPhone)}" class="bg-canai-blue hover:bg-canai-blueLight text-white font-bold px-3 py-1.5 rounded-lg transition-colors">
+                                Llamar
+                            </a>
+                            <a href="${waCourierUrl}" target="_blank" rel="noopener noreferrer" class="bg-canai-orange hover:bg-canai-orangeHover text-white font-bold px-3 py-1.5 rounded-lg transition-colors">
+                                WhatsApp
+                            </a>
+                            <button
+                                type="button"
+                                onclick="openChatWithCourierFromOrder('${order.courierId}')"
+                                class="bg-canai-beigeCard hover:bg-canai-beigeDark border border-canai-beigeDark text-canai-blue font-bold px-3 py-1.5 rounded-lg transition-colors"
+                            >
+                                Chat con Mensajero
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function openChatWithCourierFromOrder(courierId) {
+            const chatSelect = document.getElementById("companyChatCourierSelect");
+            if (chatSelect && couriers.some(m => m.id === courierId)) {
+                chatSelect.value = courierId;
+            }
+            setCompanySectionTab("chat_mensajero");
+        }
+
+        // OPCIÓN 3: CHAT CON MENSAJERO
+        function renderCompanyLiveChat() {
+            const company = companies.find(c => c.id === activeCompanyId);
+            const courierId = document.getElementById("companyChatCourierSelect").value;
+            const chatBox = document.getElementById("companyLiveChatBox");
+
+            if (!company || !courierId) {
+                chatBox.innerHTML = `<p class="text-center text-canai-blue/65 py-10">Selecciona un mensajero para chatear en tiempo real.</p>`;
+                return;
+            }
+
+            const thread = sharedMessages.filter(m => m.companyId === company.id && m.courierId === courierId);
+            if (thread.length === 0) {
+                chatBox.innerHTML = `<p class="text-center text-canai-blue/65 py-10">Aún no hay mensajes con este mensajero. Escribe para coordinar tu envío.</p>`;
+                return;
+            }
+
+            chatBox.innerHTML = thread.map(msg => {
+                const isMine = msg.senderRole === "company";
+                return `
+                    <div class="${isMine
+                        ? "bg-canai-blue text-white ml-6"
+                        : "bg-canai-beigeCard border border-canai-beigeDark text-canai-blue mr-6"
+                    } rounded-2xl p-3 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 text-[10px] mb-1 ${isMine ? "text-canai-beigeDark" : "text-canai-blue/70"}">
+                            <span class="font-extrabold">${msg.senderName}</span>
+                            <span>${msg.time}</span>
+                        </div>
+                        <p class="leading-snug font-medium">${msg.text}</p>
+                    </div>
+                `;
+            }).join("");
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function handleCompanySendChat(event) {
+            event.preventDefault();
+            const company = companies.find(c => c.id === activeCompanyId);
+            const courierId = document.getElementById("companyChatCourierSelect").value;
+            const input = document.getElementById("companyChatInput");
+            const text = input.value.trim();
+
+            if (!company || !courierId || !text) return;
+
+            sharedMessages.push({
+                id: "msg-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+                companyId: company.id,
+                courierId,
+                senderRole: "company",
+                senderName: company.name,
+                text,
+                time: new Date().toLocaleTimeString("es-DO", { hour: "2-digit", minute: "2-digit" })
+            });
+
+            input.value = "";
+            saveNetworkState(true);
+            renderCompanyLiveChat();
+            showToast("Mensaje enviado en tiempo real al mensajero");
+        }
+
+        // OPCIÓN 4: MI PERFIL DE EMPRESA (SOLO LECTURA)
+        function renderCompanyProfileReadOnly(companyParam) {
+            const company = companyParam || companies.find(c => c.id === activeCompanyId);
+            if (!company) return;
+
+            const grid = document.getElementById("companyProfileReadOnlyGrid");
+            const items = [
+                { label: "Nombre Comercial", value: company.name },
+                { label: "RNC / Sector", value: company.rncSector },
+                { label: "Teléfono Registrado (+1 RD)", value: `+1 ${company.phone}` },
+                { label: "Persona Encargada", value: company.manager },
+                { label: "Dirección de Recogida", value: company.address },
+                { label: "Estado de Cuenta", value: company.status || "Habilitada" }
+            ];
+
+            grid.innerHTML = items.map(item => `
+                <div class="bg-canai-beige border border-canai-beigeDark rounded-2xl p-4">
+                    <dt class="text-[11px] font-extrabold uppercase text-canai-blue/70">${item.label}</dt>
+                    <dd class="font-display font-bold text-sm sm:text-base text-canai-blue mt-1">${item.value}</dd>
+                </div>
+            `).join("");
+        }
+
+        // NOTIFICACIONES Y SINCRONIZACIÓN ENTRE PESTAÑAS / APPS
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById("companyToast");
+            document.getElementById("companyToastText").textContent = msg;
+            toast.classList.remove("opacity-0", "translate-y-4");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-4");
+            }, 3200);
+        }
+
+        function syncFromNetwork() {
+            const keptCompanyId = activeCompanyId;
+            loadNetworkState();
+            if (keptCompanyId && companies.some(c => c.id === keptCompanyId)) {
+                activeCompanyId = keptCompanyId;
+            } else if (keptCompanyId) {
+                activeCompanyId = null;
+                saveNetworkState(false);
+            }
+            renderCompanyAppView();
+            if (activeCompanyId) {
+                showToast("Datos sincronizados con la red CANAI");
+            }
+        }
+
+        if (networkChannel) {
+            networkChannel.onmessage = () => syncFromNetwork();
+        }
+
+        window.addEventListener("storage", (event) => {
+            if (Object.values(STORAGE_KEYS).includes(event.key)) {
+                syncFromNetwork();
+            }
+        });
+
+        window.addEventListener("DOMContentLoaded", () => {
+            loadNetworkState();
+            refreshAdminWhatsappLinks(null);
+            initSantiagoInteractiveMap();
+            renderCompanyAppView();
+        });
+    </script>
+<script>
+// CANAI CLOUD BRIDGE — Firebase Firestore
+let canaiCompanyUnsubs=[];
+function canaiCompanyStop(){canaiCompanyUnsubs.forEach(u=>{try{u()}catch(e){}});canaiCompanyUnsubs=[];}
+function canaiCompanyWatch(uid, companyId){
+  canaiCompanyStop();
+  const watch=(col,q,cb)=>canaiCompanyUnsubs.push(canaiDb.collection(col).where(...q).onSnapshot(s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),e=>{console.error('CANAI '+col,e);showToast('Error de sincronización: '+col)}));
+  watch('couriers',['active','==',true],rows=>{couriers=rows.map(c=>({...c,status:c.status||'Disponible',code:c.code||'CANAI',vehicle:c.vehicle||'No indicado',zone:c.zone||'Zona por confirmar'}));renderCourierSelectors();const co=companies.find(x=>x.id===companyId);if(co)renderCouriersDirectory(co);});
+  watch('orders',['companyUid','==',uid],rows=>{sharedOrders=rows.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));renderCompanyAppView();});
+  watch('messages',['companyUid','==',uid],rows=>{sharedMessages=rows;renderCompanyLiveChat();});
+}
+window.handleCompanyLogin=async function(event){event.preventDefault();hideCompanyAuthAlert();const email=document.getElementById('loginCompanyPhone').value.trim(),password=document.getElementById('loginCompanyPin').value;try{const cred=await canaiAuth.signInWithEmailAndPassword(email,password);const profile=await canaiGetProfile(cred.user);if(profile.role!=='company'||!profile.entityId)throw new Error('Perfil de empresa no vinculado.');const snap=await canaiDb.collection('companies').doc(profile.entityId).get();if(!snap.exists)throw new Error('No existe la ficha de empresa en Firestore.');const co={...snap.data(),id:snap.id};if(co.ownerUid!==cred.user.uid||co.active!==true)throw new Error('La ficha no pertenece a esta cuenta o está inactiva.');companies=[co];activeCompanyId=co.id;window.canaiCurrentUid=cred.user.uid;document.getElementById('companyLoginForm').reset();canaiCompanyWatch(cred.user.uid,co.id);renderCompanyAppView();setCompanySectionTab(currentCompanyTab);refreshAdminWhatsappLinks(co);showToast('Conectado a CANAI en la nube.');}catch(err){await canaiAuth.signOut().catch(()=>{});showCompanyAuthAlert('No se pudo iniciar sesión',err.message||'Verifica tu conexión.');}};
+window.handleCreateOrder=async function(event){event.preventDefault();const co=companies.find(c=>c.id===activeCompanyId);if(!co||!canaiAuth.currentUser)return;const courier=resolveSelectedCourier();if(!courier){showToast('Selecciona un mensajero disponible.');return;}const customerName=document.getElementById('orderCustomerName').value.trim(),customerPhone=document.getElementById('orderCustomerPhone').value.trim(),coords=document.getElementById('mapCoordsBadge').textContent,mapsUrl=document.getElementById('orderGoogleMapsUrl').value.trim(),street=document.getElementById('orderStreetAddress').value.trim(),ref=document.getElementById('orderAddressRef').value.trim(),detail=document.getElementById('orderPackageDesc').value.trim(),payment=document.getElementById('orderPaymentMode').value,cod=payment==='contraentrega'?Math.max(0,parseFloat(document.getElementById('orderCodAmount').value||'0')):0;const courierUid=courier.ownerUid;if(!courierUid){showToast('El mensajero no tiene una cuenta vinculada.');return;}const orderId='CN-'+Date.now();const order={id:orderId,companyId:co.id,companyUid:canaiAuth.currentUser.uid,createdByUid:canaiAuth.currentUser.uid,companyName:co.name,companyPhone:co.phone||'',pickupAddress:co.address||'',courierId:courier.id,courierUid,courierName:courier.name,courierPhone:courier.phone||'',customerName,customerPhone,coords,mapsUrl,addressRef:`${street} (${ref})`,packageDetail:detail,paymentType:payment,codAmount:cod,status:'enviada',createdAt:firebase.firestore.FieldValue.serverTimestamp()};try{await canaiDb.collection('orders').doc(orderId).set(order);const msg={orderId,companyUid:canaiAuth.currentUser.uid,courierUid,senderUid:canaiAuth.currentUser.uid,companyId:co.id,courierId:courier.id,senderRole:'company',senderName:co.name,text:`Nuevo pedido #${orderId} para ${customerName}. ${order.addressRef} GPS: ${coords}`,createdAt:firebase.firestore.FieldValue.serverTimestamp(),time:new Date().toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'})};await canaiDb.collection('messages').add(msg);document.getElementById('orderCustomerName').value='';document.getElementById('orderCustomerPhone').value='';document.getElementById('orderStreetAddress').value='';document.getElementById('orderAddressRef').value='';document.getElementById('orderPackageDesc').value='';document.getElementById('orderPaymentMode').value='pagado';toggleCodAmountField();showToast('Pedido enviado y guardado en la nube.');}catch(e){console.error(e);showToast('No se pudo enviar: revisa las reglas de Firestore.');}};
+window.handleCompanySendChat=async function(event){event.preventDefault();const company=companies.find(c=>c.id===activeCompanyId),courierId=document.getElementById('companyChatCourierSelect').value,input=document.getElementById('companyChatInput'),text=input.value.trim(),courier=couriers.find(c=>c.id===courierId);if(!company||!courier||!text||!canaiAuth.currentUser)return;const order=sharedOrders.filter(o=>o.courierId===courierId).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))[0];if(!order){showToast('Para iniciar el chat debe existir un pedido con este mensajero.');return;}try{await canaiDb.collection('messages').add({orderId:order.id,companyUid:canaiAuth.currentUser.uid,courierUid:courier.ownerUid,senderUid:canaiAuth.currentUser.uid,companyId:company.id,courierId,senderRole:'company',senderName:company.name,text,createdAt:firebase.firestore.FieldValue.serverTimestamp()});input.value='';showToast('Mensaje enviado.');}catch(e){console.error(e);showToast('No se pudo enviar el mensaje.');}};
+const oldCompanyLogout=window.logoutCompanySession;window.logoutCompanySession=function(){canaiCompanyStop();if(oldCompanyLogout)oldCompanyLogout();};
+</script>
+<script>if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(console.error));}</script>
+</body>
+</html>

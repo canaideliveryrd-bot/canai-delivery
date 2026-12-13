@@ -1,0 +1,54 @@
+CANAI DELIVERY — PAQUETE DE PUBLICACIÓN
+======================================
+
+CONTENIDO
+- index.html: página de entrada con enlaces a las tres aplicaciones.
+- Canai administrador central.html
+- Canai empresas.html
+- Canai mensajeros.html
+- firestore.rules: reglas revisadas para perfiles, directorio de mensajeros activos, pedidos asignados, mensajes vinculados a pedidos y presencia.
+- service-worker.js y tres manifest-*.webmanifest: base PWA para instalación en Android.
+- canai-icon.svg: icono compartido.
+
+VALIDACIÓN REALIZADA
+- Se comprobó la sintaxis JavaScript inline de los tres HTML con Node.js.
+- Se validó el formato JSON de los tres manifiestos.
+- Se conservaron los HTML originales como base y no se borró ningún documento Firebase.
+
+IMPORTANTE: AÚN HAY QUE PUBLICAR
+Este paquete no está publicado en internet y nadie puede instalarlo en el teléfono hasta completar los pasos siguientes. Tampoco es posible publicar las reglas de Firestore desde este paquete automáticamente.
+
+PASO 1 — PUBLICAR REGLAS FIRESTORE
+1. Abre Firebase Console > proyecto canai-delivery > Firestore Database > Reglas.
+2. Haz una copia de seguridad del texto de las reglas actuales.
+3. Abre firestore.rules de este paquete con Bloc de notas.
+4. Copia todo su contenido, reemplaza el texto de la pestaña Reglas y pulsa Publicar.
+5. No borres las colecciones users, companies ni couriers.
+
+PASO 2 — PUBLICAR EN GITHUB PAGES
+1. En GitHub crea un repositorio nuevo llamado canai-delivery. Si ya tienes uno, utiliza ese.
+2. Sube TODOS los archivos de este paquete a la raíz del repositorio, no dentro de otra carpeta.
+3. En Settings > Pages selecciona Deploy from a branch, rama main y carpeta /(root), y guarda.
+4. Espera a que GitHub Pages indique que el sitio está publicado.
+5. Abre la dirección que GitHub Pages te muestre. La página inicial tendrá los tres accesos.
+
+PASO 3 — INSTALAR EN ANDROID
+1. Abre cada aplicación desde Chrome en el teléfono usando su enlace.
+2. Inicia sesión con la cuenta correspondiente.
+3. En Chrome pulsa ⋮ > Instalar aplicación o Añadir a pantalla principal.
+4. Repite con Administrador, Empresas y Mensajeros.
+
+PRUEBAS OBLIGATORIAS ANTES DE USAR PEDIDOS REALES
+- Iniciar sesión en cada aplicación con su cuenta propia.
+- Confirmar que la empresa ve al mensajero activo.
+- Crear un pedido de prueba y comprobar que aparece en Administrador y Mensajeros.
+- Cambiar estado desde Mensajeros y comprobar que se refleja en Empresas y Administrador.
+- Enviar mensajes dentro de un pedido y verificar ambos lados.
+
+LIMITACIONES / SEGURIDAD
+- Las apps requieren conexión a internet para Firebase y para cargar recursos externos de interfaz.
+- El chat queda vinculado a un pedido existente: primero debe existir un pedido entre la empresa y el mensajero.
+- No se debe considerar el sistema listo para operaciones comerciales hasta completar todas las pruebas anteriores.
+- El archivo firestore.rules amplía la lectura de empresas al directorio de fichas de mensajeros activos; revisa que los campos expuestos en esas fichas sean apropiados para el directorio.
+- Firebase Storage no está configurado en esta entrega; no se ha añadido carga de fotos o archivos.
+- No se han creado usuarios ni contraseñas nuevos. Se mantienen las cuentas existentes y el vínculo users/{uid}.entityId.

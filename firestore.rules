@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn(){ return request.auth != null; }
+    function userPath(uid){ return /databases/$(database)/documents/users/$(uid); }
+    function activeUser(){ return signedIn() && exists(userPath(request.auth.uid)) && get(userPath(request.auth.uid)).data.active == true; }
+    function role(r){ return activeUser() && get(userPath(request.auth.uid)).data.role == r; }
+    function isAdmin(){ return role('admin'); }
+    function isCompany(){ return role('company'); }
+    function isCourier(){ return role('courier'); }
+    function orderPath(id){ return /databases/$(database)/documents/orders/$(id); }
+    function courierPath(id){ return /databases/$(database)/documents/couriers/$(id); }
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update, delete: if isAdmin();
+    }
+    match /companies/{id} {
+      allow read: if isAdmin() || (isCompany() && resource.data.ownerUid == request.auth.uid);
+      allow create, update, delete: if isAdmin();
+    }
+    match /couriers/{id} {
+      allow read: if isAdmin() || (isCourier() && resource.data.ownerUid == request.auth.uid) || (isCompany() && resource.data.active == true);
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isCourier() && resource.data.ownerUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt','lastSeenAt']) && request.resource.data.status in ['Disponible','En Ruta','Fuera de Turno']);
+    }
+    match /orders/{id} {
+      allow read: if isAdmin() || (isCompany() && resource.data.companyUid == request.auth.uid) || (isCourier() && resource.data.courierUid == request.auth.uid);
+      allow create: if isAdmin() || (isCompany() && request.resource.data.companyUid == request.auth.uid && request.resource.data.createdByUid == request.auth.uid && request.resource.data.courierUid is string && exists(courierPath(request.resource.data.courierId)) && get(courierPath(request.resource.data.courierId)).data.ownerUid == request.resource.data.courierUid && get(courierPath(request.resource.data.courierId)).data.active == true);
+      allow update: if isAdmin() || (isCourier() && resource.data.courierUid == request.auth.uid && request.resource.data.companyUid == resource.data.companyUid && request.resource.data.courierUid == resource.data.courierUid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt','deliveryProof','failureReason','completedAt']) && request.resource.data.status in ['accepted','picked_up','in_transit','delivered','failed','en_ruta','entregado','incidencia']);
+      allow delete: if isAdmin();
+    }
+    match /messages/{id} {
+      allow read: if isAdmin() || (activeUser() && ((isCompany() && resource.data.companyUid == request.auth.uid) || (isCourier() && resource.data.courierUid == request.auth.uid)));
+      allow create: if activeUser() && request.resource.data.senderUid == request.auth.uid && request.resource.data.orderId is string && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000 && exists(orderPath(request.resource.data.orderId)) && ((isAdmin()) || (isCompany() && request.resource.data.companyUid == request.auth.uid && get(orderPath(request.resource.data.orderId)).data.companyUid == request.auth.uid) || (isCourier() && request.resource.data.courierUid == request.auth.uid && get(orderPath(request.resource.data.orderId)).data.courierUid == request.auth.uid));
+      allow update, delete: if isAdmin();
+    }
+    match /locations/{uid} {
+      allow read: if isAdmin() || (isCourier() && request.auth.uid == uid) || (isCompany() && resource.data.companyUid == request.auth.uid);
+      allow create, update: if isCourier() && request.auth.uid == uid && request.resource.data.courierUid == request.auth.uid && request.resource.data.lat is number && request.resource.data.lng is number && request.resource.data.updatedAt is timestamp;
+      allow delete: if isAdmin();
+    }
+    match /incidents/{id} {
+      allow create: if activeUser() && request.resource.data.createdByUid == request.auth.uid && request.resource.data.description is string && request.resource.data.description.size() > 0;
+      allow read: if isAdmin() || (activeUser() && resource.data.createdByUid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+    match /settings/{id} { allow read: if activeUser(); allow write: if isAdmin(); }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

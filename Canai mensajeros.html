@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CANAI Mensajeros | Flota Oficial de Última Milla — Santiago, RD</title>
+
+    <!-- Tipografías Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Sistema Visual Estricto 60-30-10 de CANAI -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+                    },
+                    colors: {
+                        canai: {
+                            // 60% AZUL MARINO PROFUNDO (Dominante)
+                            blue: '#0F2C59',
+                            blueDark: '#091B38',
+                            blueLight: '#1A3F7A',
+                            // 30% BEIGE CÁLIDO (Superficie y descanso visual)
+                            beige: '#F8F5F0',
+                            beigeDark: '#EADBC8',
+                            beigeCard: '#FFFDF9',
+                            // 10% NARANJA ENERGÉTICO (Acción primaria, rutas GPS, alertas y acento)
+                            orange: '#FF6B00',
+                            orangeHover: '#E05A00',
+                            orangeSoft: '#FFF0E5',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 12px 30px -6px rgba(15, 44, 89, 0.09)',
+                        'card': '0 6px 20px -4px rgba(15, 44, 89, 0.07)',
+                        'orange-cta': '0 10px 22px -5px rgba(255, 107, 0, 0.42)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F8F5F0;
+            color: #0F2C59;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .santiago-route-grid {
+            background-color: #F8F5F0;
+            background-image:
+                linear-gradient(to right, rgba(15, 44, 89, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 44, 89, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(15, 44, 89, 0.25);
+            border-radius: 9999px;
+        }
+    </style>
+
+    <!-- CANAI: Firebase Authentication + Firestore (SDK compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script>
+      const CANAI_FIREBASE_CONFIG = {'apiKey': 'AIzaSyBupTFONHPkXikvDf0NWaSP8SP-ekD85k4', 'authDomain': 'canai-delivery.firebaseapp.com', 'projectId': 'canai-delivery', 'storageBucket': 'canai-delivery.firebasestorage.app', 'messagingSenderId': '773539450365', 'appId': '1:773539450365:web:8ea90048d5dc341aa09d94'};
+      if (!firebase.apps.length) firebase.initializeApp(CANAI_FIREBASE_CONFIG);
+      const canaiAuth = firebase.auth();
+      const canaiDb = firebase.firestore();
+      canaiAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.error);
+      async function canaiGetProfile(user) {
+        const snap = await canaiDb.collection('users').doc(user.uid).get();
+        if (!snap.exists) throw new Error('No existe tu perfil en Firestore. Solicita al administrador que lo registre.');
+        const profile = snap.data();
+        if (profile.active !== true) throw new Error('Tu cuenta está desactivada. Contacta al administrador de CANAI.');
+        return profile;
+      }
+    </script>
+
+    <meta name="theme-color" content="#0F2C59">
+    <link rel="manifest" href="./manifest-mensajeros.webmanifest">
+    <link rel="icon" href="./canai-icon.svg" type="image/svg+xml">
+</head>
+<body class="antialiased selection:bg-canai-orange selection:text-white min-h-screen flex flex-col">
+
+    <!-- =====================================================================
+         ENCABEZADO SUPERIOR CANAI MENSAJEROS (60% AZUL MARINO)
+         ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-canai-blue text-white border-b border-canai-blueLight/60 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[5.25rem] py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logotipo SVG + Marca CANAI Mensajeros -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-canai-orange text-white flex items-center justify-center shadow-orange-cta shrink-0">
+                    <!-- Logotipo SVG oficial CANAI -->
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+                        <path d="M9.5 9.2h5v4.6h-5z"/>
+                        <path d="M9.5 11.4h5"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-display font-extrabold text-xl sm:text-2xl tracking-tight leading-none text-white">CANAI</span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-canai-orange text-white px-2.5 py-0.5 rounded-md">
+                            FLOTA DE MENSAJEROS
+                        </span>
+                    </div>
+                    <p id="headerCourierSubtitle" class="text-[11px] sm:text-xs text-canai-beigeDark font-medium mt-0.5">
+                        Santiago de los Caballeros, RD • Operación Oficial de Última Milla
+                    </p>
+                </div>
+            </div>
+
+            <!-- Controles de Turno, WhatsApp Admin 829-370-4239 y Cerrar Sesión -->
+            <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+                <!-- Switch de Estado del Repartidor (Visible al autenticar) -->
+                <div id="headerCourierStatusSwitch" class="hidden items-center gap-1 bg-canai-blueDark border border-white/15 p-1 rounded-xl">
+                    <button
+                        type="button"
+                        data-presence="Disponible"
+                        onclick="changeCourierPresence('Disponible')"
+                        class="presence-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all"
+                    >
+                        Disponible
+                    </button>
+                    <button
+                        type="button"
+                        data-presence="En Ruta"
+                        onclick="changeCourierPresence('En Ruta')"
+                        class="presence-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all"
+                    >
+                        En Ruta
+                    </button>
+                    <button
+                        type="button"
+                        data-presence="Fuera de Turno"
+                        onclick="changeCourierPresence('Fuera de Turno')"
+                        class="presence-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all"
+                    >
+                        Fuera de Turno
+                    </button>
+                </div>
+                </a>
+
+                <div class="hidden xl:inline-flex items-center gap-2 bg-canai-blueDark border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold text-canai-beigeDark">
+                    <span class="w-2 h-2 rounded-full bg-canai-orange"></span>
+                    <span>Red CANAI Activa</span>
+                </div>
+
+                <button
+                    id="logoutCourierBtn"
+                    type="button"
+                    onclick="logoutCourierSession()"
+                    class="hidden bg-canai-blueDark hover:bg-canai-blueLight border border-white/20 text-white font-display font-bold text-xs px-3.5 py-2 rounded-xl transition-all"
+                >
+                    Cerrar Sesión ⎋
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         1. ACCESO DE MENSAJERO AUTORIZADO (SIN AUTO-REGISTRO NI DEMO)
+         ===================================================================== -->
+    <section id="courierAuthSection" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
+        <!-- Banner Institucional (60% Azul Marino + 10% Naranja) -->
+        <div class="bg-canai-blue text-white rounded-3xl p-6 sm:p-8 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-2.5 max-w-2xl">
+                <span class="inline-flex items-center gap-2 bg-canai-blueDark border border-white/15 px-3 py-1 rounded-full text-xs font-semibold text-canai-beigeDark">
+                    <span class="w-2 h-2 rounded-full bg-canai-orange"></span>
+                    <span>Santiago de los Caballeros, RD • Acceso Exclusivo Flota Habilitada</span>
+                </span>
+                <h1 class="font-display font-extrabold text-2xl sm:text-4xl leading-tight">
+                    Portal Operativo — <span class="text-canai-orange">Flota de Mensajeros</span>
+                </h1>
+                <p class="text-sm text-canai-beigeDark/90 leading-relaxed">
+                    Inicia sesión con tu <strong>Teléfono registrado (+1 809 / 829 / 849)</strong> o <strong>Código de Mensajero</strong> y tu <strong>PIN de flota de 4 dígitos</strong> para recibir rutas GPS de empresas aliadas y gestionar entregas o retornos sin costo (RD$ 0).
+                </p>
+            </div>
+
+            <div class="bg-canai-blueDark border border-white/15 rounded-2xl p-4 text-xs space-y-1.5 shrink-0">
+                <p class="font-display font-extrabold text-sm text-canai-orange">Protocolo Operativo CANAI</p>
+                <p class="text-canai-beigeDark">• Rutas GPS directas en Google Maps</p>
+                <p class="text-canai-beigeDark">• Chat en vivo con empresas remitentes</p>
+                <p class="text-canai-beigeDark">• Retorno Gratis RD$ 0 si el cliente no recibe</p>
+            </div>
+        </div>
+
+        <!-- Alerta de Validación o Bloqueo -->
+        <div id="courierAuthAlert" class="hidden bg-canai-blueDark text-white border-2 border-canai-orange rounded-2xl p-4 flex items-start justify-between gap-4 shadow-card">
+            <div class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-lg bg-canai-orange text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">!</span>
+                <div>
+                    <p id="courierAuthAlertTitle" class="font-display font-extrabold text-sm text-canai-orange">Acceso No Autorizado</p>
+                    <p id="courierAuthAlertText" class="text-xs sm:text-sm text-canai-beigeDark mt-0.5"></p>
+                </div>
+            </div>
+            <button type="button" onclick="hideCourierAuthAlert()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg shrink-0">
+                Cerrar
+            </button>
+        </div>
+
+        <!-- Aviso si aún no hay mensajeros habilitados en el almacenamiento sincronizado -->
+        <div id="emptyFleetSyncBanner" class="hidden bg-canai-orangeSoft border-2 border-canai-orange rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+                <p class="font-display font-extrabold text-sm text-canai-blue">
+                    Flota pendiente de habilitación por el Administrador CANAI
+                </p>
+                <p class="text-xs text-canai-blue/85">
+                    Aún no se detectan mensajeros habilitados en este dispositivo. El Administrador CANAI debe registrar tu ficha en la App Administrador para activar tu acceso.
+                </p>
+            </div>
+            <a
+                href="https://wa.me/18293704239?text=Hola%20Administrador%20CANAI%2C%20solicito%20habilitar%20mi%20acceso%20en%20la%20App%20CANAI%20Mensajeros."
+                target="_blank"
+                rel="noopener noreferrer"
+                class="bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-orange-cta shrink-0 text-center"
+            >
+                Solicitar Alta • 829-370-4239 ↗
+            </a>
+        </div>
+
+        <!-- Grid: Formulario de Inicio de Sesión + Aviso de Alta Exclusiva por Administrador -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- Formulario Login Mensajero (6 cols) -->
+            <div class="lg:col-span-6 bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-6 sm:p-7 shadow-soft space-y-5">
+                <div class="border-b border-canai-beigeDark pb-4">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Repartidores Autorizados</span>
+                    <h2 class="font-display font-extrabold text-xl sm:text-2xl text-canai-blue">Iniciar Turno en Flota</h2>
+                    <p class="text-xs text-canai-blue/75 mt-1">
+                        Ingresa el correo electrónico y la contraseña asignados por el administrador de CANAI.
+                    </p>
+                </div>
+
+                <form id="courierLoginForm" onsubmit="handleCourierLogin(event)" class="space-y-4">
+                    <div><label for="loginCourierIdentifier" class="block text-xs font-extrabold uppercase text-canai-blue mb-1.5">Correo electrónico *</label><input type="email" id="loginCourierIdentifier" required autocomplete="username" placeholder="mensajero@correo.com" class="w-full bg-canai-beige border border-canai-beigeDark rounded-2xl px-4 py-3 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange"></div>
+                    <div class="max-w-xs"><label for="loginCourierPin" class="block text-xs font-extrabold uppercase text-canai-blue mb-1.5">Contraseña *</label><input type="password" id="loginCourierPin" required autocomplete="current-password" placeholder="Tu contraseña" class="w-full bg-canai-beige border border-canai-beigeDark rounded-2xl px-4 py-3 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange"></div>
+                    <button type="submit" class="w-full bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-sm py-3.5 px-6 rounded-2xl">Ingresar a CANAI Mensajeros →</button>
+                </form>
+            </div>
+
+            <!-- Columna Derecha (6 cols): Control Exclusivo por Administrador + Contacto WhatsApp 829-370-4239 -->
+            <div class="lg:col-span-6 bg-canai-beigeCard border-2 border-canai-blue/25 rounded-3xl p-6 sm:p-7 shadow-card space-y-5">
+                <div class="flex items-start gap-3.5 border-b border-canai-beigeDark pb-4">
+                    <div class="w-11 h-11 rounded-2xl bg-canai-blue text-white flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6 text-canai-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Alta Restringida • Sin Auto-Registro</span>
+                        <h2 class="font-display font-extrabold text-xl text-canai-blue">Flota Gestionada por el Administrador CANAI</h2>
+                    </div>
+                </div>
+
+                <div class="space-y-3 text-xs sm:text-sm text-canai-blue/85 leading-relaxed">
+                    <p>
+                        En <strong>CANAI Mensajeros</strong> no existe registro abierto al público. Únicamente pueden iniciar turno los repartidores agregados y habilitados por el <strong>Administrador CANAI</strong> desde la aplicación independiente de administración.
+                    </p>
+                    <p class="bg-canai-beige border border-canai-beigeDark rounded-2xl p-4 text-xs text-canai-blue">
+                        <strong>¿Necesitas acceso o soporte?</strong> Comunícate directamente por WhatsApp con el Administrador CANAI al número oficial <strong>829-370-4239</strong> indicando tu nombre completo, teléfono (+1 809 / 829 / 849), vehículo y placa.
+                    </p>
+
+                    <a
+                        id="loginAdminWhatsappBtn"
+                        href="https://wa.me/18293704239?text=Hola%20Administrador%20CANAI%2C%20necesito%20acceso%20o%20soporte%20en%20CANAI%20Mensajeros%20(Santiago%2C%20RD)."
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="w-full bg-canai-blue hover:bg-canai-blueLight text-white font-display font-extrabold text-xs sm:text-sm py-3.5 px-4 rounded-2xl shadow-card transition-all flex items-center justify-center gap-2 border border-canai-blueLight/40"
+                    >
+                        <span class="w-2.5 h-2.5 rounded-full bg-canai-orange shrink-0"></span>
+                        <span>¿Necesitas acceso o soporte? WhatsApp Admin 829-370-4239</span>
+                        <span>↗</span>
+                    </a>
+                </div>
+
+                <div class="bg-canai-blue text-white rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <p class="font-display font-extrabold text-xs sm:text-sm text-canai-orange">Regla de Retorno Gratis (RD$ 0)</p>
+                        <p class="text-[11px] text-canai-beigeDark mt-0.5">Si el cliente no recibe, devuelves el paquete al comercio sin costo para el mensajero ni la empresa.</p>
+                    </div>
+                    <span class="font-display font-extrabold text-xs bg-canai-orange text-white px-3 py-1.5 rounded-xl shrink-0">
+                        RD$ 0
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         2. PANEL OPERATIVO DE MENSAJERO AUTENTICADO
+         ===================================================================== -->
+    <main id="courierDashboardSection" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
+
+        <!-- Cabecera de Estado del Repartidor + 4 Tarjetas KPI Superiores -->
+        <section class="bg-canai-blue text-white rounded-3xl p-6 shadow-soft space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="dashCourierPresenceBadge" class="bg-canai-orange text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full">
+                            Disponible
+                        </span>
+                        <span id="dashCourierCodeBadge" class="font-mono text-xs font-extrabold bg-canai-blueDark border border-white/15 px-3 py-1 rounded-full text-canai-beigeDark">
+                            CN-M00
+                        </span>
+                        <span id="dashCourierVehicleBadge" class="text-xs font-semibold bg-canai-blueLight px-3 py-1 rounded-full text-canai-beigeDark">
+                            Vehículo • Placa
+                        </span>
+                    </div>
+                    <h2 id="dashCourierNameTitle" class="font-display font-extrabold text-2xl sm:text-3xl text-white">
+                        Mensajero CANAI
+                    </h2>
+                    <p id="dashCourierDetailsText" class="text-xs sm:text-sm text-canai-beigeDark">
+                        +1 809-000-0000 • Santiago de los Caballeros, RD
+                    </p>
+                </div>
+
+                <!-- Contacto Directo Fijo con Administrador CANAI -->
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <a
+                        id="dashAdminWhatsappBtn"
+                        href="https://wa.me/18293704239?text=Hola%20Administrador%20CANAI%2C%20me%20comunico%20desde%20CANAI%20Mensajeros."
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center justify-center gap-2 bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-xs px-4 py-3 rounded-2xl shadow-orange-cta transition-all"
+                    >
+                        <span>WhatsApp Admin</span>
+                        <span class="font-mono text-[11px] bg-canai-blueDark/40 px-2 py-0.5 rounded-lg">829-370-4239</span>
+                        <span>↗</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 4 Tarjetas KPI Superiores -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-white/10">
+                <div class="bg-canai-blueDark border border-white/15 rounded-2xl px-4 py-3.5">
+                    <p class="text-[11px] uppercase font-bold text-canai-beigeDark">Pedidos Asignados</p>
+                    <p id="kpiAssignedCount" class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-0.5">0</p>
+                </div>
+                <div class="bg-canai-blueDark border border-white/15 rounded-2xl px-4 py-3.5">
+                    <p class="text-[11px] uppercase font-bold text-canai-beigeDark">En Ruta Activa</p>
+                    <p id="kpiInRouteCount" class="font-display font-extrabold text-2xl sm:text-3xl text-canai-orange mt-0.5">0</p>
+                </div>
+                <div class="bg-canai-blueDark border border-white/15 rounded-2xl px-4 py-3.5">
+                    <p class="text-[11px] uppercase font-bold text-canai-beigeDark">Entregados Hoy</p>
+                    <p id="kpiDeliveredCount" class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-0.5">0</p>
+                </div>
+                <div class="bg-canai-blueDark border border-canai-orange/50 rounded-2xl px-4 py-3.5">
+                    <p class="text-[11px] uppercase font-bold text-canai-beigeDark">Retornos Gratis (RD$ 0)</p>
+                    <p id="kpiReturnsCount" class="font-display font-extrabold text-2xl sm:text-3xl text-canai-orange mt-0.5">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navegación por 4 Pestañas Exclusivas de Mensajero -->
+        <nav aria-label="Navegación de Mensajero" class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-2xl p-2 shadow-card">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                <button
+                    type="button"
+                    data-courier-tab="bandeja_rutas"
+                    onclick="setCourierSectionTab('bandeja_rutas')"
+                    class="courier-nav-tab py-3 px-3.5 rounded-xl font-display font-extrabold text-xs sm:text-sm transition-all text-center"
+                >
+                    Bandeja de Pedidos y Rutas
+                </button>
+                <button
+                    type="button"
+                    data-courier-tab="mapa_vivo"
+                    onclick="setCourierSectionTab('mapa_vivo')"
+                    class="courier-nav-tab py-3 px-3.5 rounded-xl font-display font-extrabold text-xs sm:text-sm transition-all text-center"
+                >
+                    Mapa de Ruta en Vivo (Santiago)
+                </button>
+                <button
+                    type="button"
+                    data-courier-tab="chat_empresas"
+                    onclick="setCourierSectionTab('chat_empresas')"
+                    class="courier-nav-tab py-3 px-3.5 rounded-xl font-display font-extrabold text-xs sm:text-sm transition-all text-center"
+                >
+                    Chat con Empresas
+                </button>
+                <button
+                    type="button"
+                    data-courier-tab="perfil_flota"
+                    onclick="setCourierSectionTab('perfil_flota')"
+                    class="courier-nav-tab py-3 px-3.5 rounded-xl font-display font-extrabold text-xs sm:text-sm transition-all text-center"
+                >
+                    Mi Perfil de Flota
+                </button>
+            </div>
+        </nav>
+
+        <!-- =================================================================
+             PESTAÑA 1: BANDEJA DE PEDIDOS Y RUTAS
+             ================================================================= -->
+        <section id="tabPanelBandejaRutas" class="courier-tab-panel space-y-5">
+            <div class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-5 sm:p-6 shadow-card space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-canai-beigeDark pb-4">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Despacho &amp; Navegación GPS</span>
+                        <h3 class="font-display font-extrabold text-xl text-canai-blue">Bandeja de Pedidos y Rutas</h3>
+                    </div>
+                    <span id="ordersTrayCounterBadge" class="bg-canai-blue text-white font-display font-extrabold text-xs px-3.5 py-1.5 rounded-full">
+                        0 pedidos
+                    </span>
+                </div>
+
+                <!-- Filtros: Todos, Pendientes, En Ruta, Entregados, Retorno Gratis -->
+                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                    <button type="button" data-tray-filter="todos" onclick="setTrayStatusFilter('todos')" class="tray-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all">
+                        Todos
+                    </button>
+                    <button type="button" data-tray-filter="pendientes" onclick="setTrayStatusFilter('pendientes')" class="tray-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all">
+                        Pendientes
+                    </button>
+                    <button type="button" data-tray-filter="en_ruta" onclick="setTrayStatusFilter('en_ruta')" class="tray-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all">
+                        En Ruta
+                    </button>
+                    <button type="button" data-tray-filter="entregados" onclick="setTrayStatusFilter('entregados')" class="tray-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all">
+                        Entregados
+                    </button>
+                    <button type="button" data-tray-filter="retorno_gratis" onclick="setTrayStatusFilter('retorno_gratis')" class="tray-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all">
+                        Retorno Gratis
+                    </button>
+                </div>
+
+                <!-- Lista de Tarjetas de Pedidos -->
+                <div id="courierOrdersTrayGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             PESTAÑA 2: MAPA DE RUTA EN VIVO (SANTIAGO)
+             ================================================================= -->
+        <section id="tabPanelMapaVivo" class="courier-tab-panel hidden space-y-5">
+            <div class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-5 sm:p-6 shadow-soft space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-canai-beigeDark pb-4">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Geolocalización de Entrega</span>
+                        <h3 class="font-display font-extrabold text-xl text-canai-blue">Mapa de Ruta en Vivo (Santiago)</h3>
+                        <p class="text-xs text-canai-blue/75 mt-0.5">
+                            Visualiza el punto de recogida en la empresa y el pin GPS exacto del cliente en Santiago de los Caballeros.
+                        </p>
+                    </div>
+
+                    <div class="w-full sm:w-80">
+                        <label for="liveMapOrderSelect" class="block text-[11px] font-extrabold uppercase text-canai-blue mb-1">
+                            Pedido Seleccionado
+                        </label>
+                        <select
+                            id="liveMapOrderSelect"
+                            onchange="renderLiveSantiagoRouteMap()"
+                            class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-xs font-bold text-canai-blue focus:outline-none focus:border-canai-orange"
+                        ></select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Mapa SVG Interactivo de Santiago de los Caballeros (8 cols) -->
+                    <div class="lg:col-span-8 space-y-3">
+                        <div class="relative w-full h-80 sm:h-96 rounded-3xl border-2 border-canai-blue/30 santiago-route-grid overflow-hidden">
+                            <svg class="w-full h-full" viewBox="0 0 600 340" preserveAspectRatio="none" aria-label="Mapa de sectores y avenidas de Santiago de los Caballeros">
+                                <!-- Arterias viales principales de Santiago -->
+                                <path d="M0 105 L600 105" stroke="#0F2C59" stroke-opacity="0.22" stroke-width="7"/>
+                                <path d="M0 230 L600 230" stroke="#0F2C59" stroke-opacity="0.22" stroke-width="7"/>
+                                <path d="M190 0 L190 340" stroke="#0F2C59" stroke-opacity="0.20" stroke-width="6"/>
+                                <path d="M415 0 L415 340" stroke="#0F2C59" stroke-opacity="0.20" stroke-width="6"/>
+
+                                <!-- Línea punteada de ruta activa entre Recogida Empresa y Pin Cliente -->
+                                <line
+                                    id="routeConnectingLine"
+                                    x1="150"
+                                    y1="210"
+                                    x2="430"
+                                    y2="120"
+                                    stroke="#FF6B00"
+                                    stroke-width="3.5"
+                                    stroke-dasharray="8 6"
+                                    stroke-linecap="round"
+                                />
+
+                                <!-- Etiquetas de sectores clave de Santiago -->
+                                <text x="24" y="34" fill="#0F2C59" fill-opacity="0.78" font-size="13" font-weight="800">Los Jardines</text>
+                                <text x="455" y="34" fill="#0F2C59" fill-opacity="0.78" font-size="13" font-weight="800">Villa Olga</text>
+                                <text x="215" y="96" fill="#0F2C59" fill-opacity="0.68" font-size="11" font-weight="700">Av. Estrella Sadhalá</text>
+                                <text x="24" y="314" fill="#0F2C59" fill-opacity="0.78" font-size="13" font-weight="800">Monumento / Centro</text>
+                                <text x="445" y="314" fill="#0F2C59" fill-opacity="0.78" font-size="13" font-weight="800">La Esmeralda</text>
+                                <text x="425" y="220" fill="#0F2C59" fill-opacity="0.68" font-size="11" font-weight="700">Av. 27 de Febrero</text>
+                            </svg>
+
+                            <!-- Pin 1: Recogida en Empresa (Azul Marino) -->
+                            <div
+                                id="mapPickupMarker"
+                                style="left: 25%; top: 62%;"
+                                class="absolute -translate-x-1/2 -translate-y-full flex flex-col items-center pointer-events-none"
+                            >
+                                <span id="mapPickupLabel" class="bg-canai-blue text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow whitespace-nowrap">
+                                    Recogida Empresa
+                                </span>
+                                <span class="w-3.5 h-3.5 rounded-full bg-canai-blue border-2 border-white shadow mt-1"></span>
+                            </div>
+
+                            <!-- Pin 2: Entrega Cliente (Naranja Energético 10%) -->
+                            <div
+                                id="mapDeliveryMarker"
+                                style="left: 72%; top: 35%;"
+                                class="absolute -translate-x-1/2 -translate-y-full flex flex-col items-center pointer-events-none transition-all duration-200"
+                            >
+                                <span id="mapDeliveryLabel" class="bg-canai-orange text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow whitespace-nowrap">
+                                    Pin Cliente
+                                </span>
+                                <svg class="w-8 h-8 text-canai-orange drop-shadow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-canai-beige border border-canai-beigeDark rounded-2xl px-4 py-2.5 text-xs">
+                            <span class="font-bold text-canai-blue">Coordenadas GPS Exactas:</span>
+                            <span id="liveMapCoordsDisplay" class="font-mono font-extrabold bg-canai-blue text-white px-2.5 py-1 rounded-lg">
+                                19.4517, -70.6970
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Ficha de Ruta Seleccionada + Botón Directo a Google Maps (4 cols) -->
+                    <div id="liveMapOrderDetailsCard" class="lg:col-span-4 bg-canai-beige border-2 border-canai-beigeDark rounded-3xl p-5 space-y-4"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             PESTAÑA 3: CHAT CON EMPRESAS
+             ================================================================= -->
+        <section id="tabPanelChatEmpresas" class="courier-tab-panel hidden space-y-5">
+            <div class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-5 sm:p-6 shadow-soft space-y-4 max-w-4xl mx-auto">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-canai-beigeDark pb-4">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Sincronización Bidireccional en Vivo</span>
+                        <h3 class="font-display font-extrabold text-xl text-canai-blue">Chat con Empresas</h3>
+                        <p class="text-xs text-canai-blue/75 mt-0.5">
+                            Coordina recogidas, confirma direcciones o reporta devoluciones directamente con la empresa remitente.
+                        </p>
+                    </div>
+                    <select
+                        id="courierChatCompanySelect"
+                        onchange="renderCourierLiveChat()"
+                        class="bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-xs font-bold text-canai-blue focus:outline-none focus:border-canai-orange"
+                    ></select>
+                </div>
+
+                <!-- Respuestas Rápidas Operativas -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-extrabold uppercase text-canai-blue/70 mr-1">Respuestas rápidas:</span>
+                    <button
+                        type="button"
+                        onclick="sendCourierQuickChat('Voy rumbo al punto de recogida de su empresa.')"
+                        class="bg-canai-beige hover:bg-canai-beigeDark border border-canai-beigeDark text-canai-blue text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition-colors"
+                    >
+                        Voy rumbo a recoger
+                    </button>
+                    <button
+                        type="button"
+                        onclick="sendCourierQuickChat('Ya llegué al punto GPS del cliente.')"
+                        class="bg-canai-beige hover:bg-canai-beigeDark border border-canai-beigeDark text-canai-blue text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition-colors"
+                    >
+                        Llegué al punto GPS
+                    </button>
+                    <button
+                        type="button"
+                        onclick="sendCourierQuickChat('Cliente no responde en el punto. Activando Retorno GRATIS (RD$ 0) hacia su empresa.')"
+                        class="bg-canai-orangeSoft hover:bg-canai-orange hover:text-white border border-canai-orange/35 text-canai-blue text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition-colors"
+                    >
+                        Avisar Retorno GRATIS (RD$ 0)
+                    </button>
+                </div>
+
+                <div id="courierLiveChatBox" class="bg-canai-beige border border-canai-beigeDark rounded-2xl p-4 h-72 overflow-y-auto custom-scroll space-y-2.5 text-xs"></div>
+
+                <form onsubmit="handleCourierSendChat(event)" class="flex items-center gap-2.5">
+                    <input
+                        type="text"
+                        id="courierChatInput"
+                        required
+                        placeholder="Escribe un mensaje directo a la empresa..."
+                        class="flex-1 bg-canai-beige border border-canai-beigeDark rounded-xl px-4 py-3 text-xs sm:text-sm text-canai-blue focus:outline-none focus:border-canai-orange"
+                    >
+                    <button
+                        type="submit"
+                        class="bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-bold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-orange-cta shrink-0 transition-all"
+                    >
+                        Enviar Mensaje
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             PESTAÑA 4: MI PERFIL DE FLOTA (SOLO LECTURA)
+             ================================================================= -->
+        <section id="tabPanelPerfilFlota" class="courier-tab-panel hidden space-y-5">
+            <div class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-6 sm:p-7 shadow-card max-w-4xl mx-auto space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-canai-beigeDark pb-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-canai-blue text-canai-orange flex items-center justify-center shrink-0 mt-0.5">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Credencial Oficial de Flota</span>
+                            <h3 class="font-display font-extrabold text-xl text-canai-blue">Mi Perfil de Flota</h3>
+                            <p class="text-xs font-bold text-canai-blue/80 mt-0.5">
+                                Gestionado exclusivamente por el Administrador CANAI (Solo Lectura).
+                            </p>
+                        </div>
+                    </div>
+
+                    <span class="text-xs font-extrabold bg-canai-blue text-white px-3.5 py-1.5 rounded-full">
+                        Solo Lectura • Flota Oficial
+                    </span>
+                </div>
+
+                <dl id="courierProfileReadOnlyGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm"></dl>
+
+                <!-- Tarjeta Fija de Contacto Directo WhatsApp al Administrador (829-370-4239) -->
+                <div class="bg-canai-beige border-2 border-canai-beigeDark rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <p class="font-display font-extrabold text-xs uppercase text-canai-orange">
+                            Administración Central CANAI
+                        </p>
+                        <p class="font-display font-extrabold text-base text-canai-blue">
+                            WhatsApp Administrador: <span class="font-mono">829-370-4239</span>
+                        </p>
+                        <p class="text-xs text-canai-blue/75">
+                            Este número es fijo y solo se administra desde la App Administrador CANAI. Escríbele para soporte en ruta, cambios de vehículo/placa o incidencias.
+                        </p>
+                    </div>
+                    <a
+                        id="profileAdminWhatsappBtn"
+                        href="https://wa.me/18293704239?text=Hola%20Administrador%20CANAI%2C%20me%20comunico%20desde%20CANAI%20Mensajeros."
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-xs py-3 px-4 rounded-xl shadow-orange-cta text-center shrink-0 transition-all"
+                    >
+                        WhatsApp Admin 829-370-4239 ↗
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Botón Flotante Discreto en Esquina Inferior Izquierda: WhatsApp Admin 829-370-4239 -->
+    <a
+        id="floatingAdminWhatsappBtn"
+        href="https://wa.me/18293704239?text=Hola%20Administrador%20CANAI%2C%20me%20comunico%20desde%20CANAI%20Mensajeros%20(Santiago%2C%20RD)."
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Contactar al Administrador CANAI por WhatsApp al 829-370-4239"
+        class="fixed bottom-5 left-5 z-40 bg-canai-blue hover:bg-canai-blueLight text-white border-2 border-canai-orange px-3.5 py-2.5 rounded-2xl shadow-soft flex items-center gap-2 text-xs font-display font-extrabold transition-all"
+    >
+        <span class="w-2.5 h-2.5 rounded-full bg-canai-orange shrink-0"></span>
+        <span>WhatsApp Admin</span>
+        <span class="hidden sm:inline font-mono text-[11px] text-canai-beigeDark">829-370-4239</span>
+    </a>
+
+    <!-- Toast Flotante de Sincronización en Tiempo Real -->
+    <div id="courierToast" class="fixed bottom-5 right-5 z-50 bg-canai-blue text-white border-2 border-canai-orange px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-bold opacity-0 pointer-events-none transition-all duration-300 translate-y-4 max-w-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-canai-orange shrink-0"></span>
+        <span id="courierToastText">Sincronizado con la red CANAI</span>
+    </div>
+
+    <!-- =====================================================================
+         LÓGICA COMPLETA DE APP CANAI MENSAJEROS
+         ===================================================================== -->
+    <script>
+        // Número fijo y de solo lectura del Administrador CANAI
+        const ADMIN_WHATSAPP_DISPLAY = "829-370-4239";
+        const ADMIN_WHATSAPP_INTL = "18293704239";
+
+        // Claves sincronizadas con App Empresas y App Administrador
+        const STORAGE_KEYS = {
+            adminCouriers: "canai_admin_couriers",
+            couriersList: "canai_couriers_list",
+            adminCompanies: "canai_admin_companies",
+            companiesRegistry: "canai_companies_registry",
+            sharedOrders: "canai_shared_orders",
+            sharedMessages: "canai_shared_messages",
+            courierSession: "canai_courier_active_session_v1"
+        };
+
+        const NETWORK_CHANNEL_NAME = "canai_network_channel";
+        const networkChannel = typeof BroadcastChannel !== "undefined"
+            ? new BroadcastChannel(NETWORK_CHANNEL_NAME)
+            : null;
+
+        let couriers = [];
+        let companies = [];
+        let sharedOrders = [];
+        let sharedMessages = [];
+        let activeCourierId = null;
+
+        let currentCourierTab = "bandeja_rutas";
+        let currentTrayFilter = "todos";
+
+        function extractDigits(value) {
+            return (value || "").replace(/\D/g, "");
+        }
+
+        function normalizeRdPhone10(value) {
+            return extractDigits(value).slice(-10);
+        }
+
+        function normalizeCourierRecord(raw, idx = 0) {
+            return {
+                id: raw.id || `msg-${idx + 1}`,
+                code: String(raw.code || raw.fleetCode || `CN-M0${idx + 1}`).toUpperCase(),
+                name: raw.name || raw.fullName || "Mensajero CANAI",
+                phone: raw.phone || "809-000-0000",
+                pin: String(raw.pin || raw.accessPin || ""),
+                vehicle: raw.vehicle || "Motocicleta",
+                plate: raw.plate || raw.licensePlate || "N/A",
+                zone: raw.zone || "Santiago de los Caballeros, RD",
+                status: raw.status || "Disponible",
+                accountStatus: raw.accountStatus || "Habilitado"
+            };
+        }
+
+        function normalizeCompanyRecord(raw, idx = 0) {
+            return {
+                id: raw.id || `emp-${idx + 1}`,
+                name: raw.name || raw.businessName || "Empresa Aliada",
+                phone: raw.phone || "809-000-0000",
+                address: raw.address || "Santiago de los Caballeros, RD"
+            };
+        }
+
+        // Lee exclusivamente los mensajeros habilitados por el Administrador CANAI
+        function resolveAdminAuthorizedCouriers() {
+            const keys = [STORAGE_KEYS.adminCouriers, STORAGE_KEYS.couriersList];
+            for (const key of keys) {
+                const raw = localStorage.getItem(key);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        return parsed.map(normalizeCourierRecord);
+                    }
+                }
+            }
+            return [];
+        }
+
+        function resolveCompaniesRegistry() {
+            const keys = [STORAGE_KEYS.adminCompanies, STORAGE_KEYS.companiesRegistry];
+            for (const key of keys) {
+                const raw = localStorage.getItem(key);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        return parsed.map(normalizeCompanyRecord);
+                    }
+                }
+            }
+            return [];
+        }
+
+        function loadNetworkState() {
+            try {
+                couriers = resolveAdminAuthorizedCouriers();
+                companies = resolveCompaniesRegistry();
+
+                const rawOrders = localStorage.getItem(STORAGE_KEYS.sharedOrders);
+                sharedOrders = rawOrders ? JSON.parse(rawOrders) : [];
+                if (!rawOrders) {
+                    localStorage.setItem(STORAGE_KEYS.sharedOrders, JSON.stringify([]));
+                }
+
+                const rawMessages = localStorage.getItem(STORAGE_KEYS.sharedMessages);
+                sharedMessages = rawMessages ? JSON.parse(rawMessages) : [];
+                if (!rawMessages) {
+                    localStorage.setItem(STORAGE_KEYS.sharedMessages, JSON.stringify([]));
+                }
+
+                activeCourierId = localStorage.getItem(STORAGE_KEYS.courierSession) || null;
+            } catch (err) {
+                console.error("Error leyendo almacenamiento de CANAI Mensajeros:", err);
+                couriers = [];
+                companies = [];
+                sharedOrders = [];
+                sharedMessages = [];
+                activeCourierId = null;
+            }
+        }
+
+        function saveNetworkState(emitBroadcast = true) {
+            try {
+                localStorage.setItem(STORAGE_KEYS.adminCouriers, JSON.stringify(couriers));
+                localStorage.setItem(STORAGE_KEYS.couriersList, JSON.stringify(couriers));
+                localStorage.setItem(STORAGE_KEYS.sharedOrders, JSON.stringify(sharedOrders));
+                localStorage.setItem(STORAGE_KEYS.sharedMessages, JSON.stringify(sharedMessages));
+
+                if (activeCourierId) {
+                    localStorage.setItem(STORAGE_KEYS.courierSession, activeCourierId);
+                } else {
+                    localStorage.removeItem(STORAGE_KEYS.courierSession);
+                }
+
+                if (emitBroadcast && networkChannel) {
+                    networkChannel.postMessage({
+                        origin: "CANAI_MENSAJEROS",
+                        ts: Date.now()
+                    });
+                }
+            } catch (err) {
+                console.error("Error guardando datos en localStorage:", err);
+            }
+        }
+
+        function buildWaLink(phone, messageText) {
+            const digits = extractDigits(phone);
+            const intl = digits.length === 11 && digits.startsWith("1") ? digits : "1" + digits;
+            return `https://wa.me/${intl}?text=${encodeURIComponent(messageText)}`;
+        }
+
+        function buildGoogleMapsPinUrl(order) {
+            const coords = (order.coords || "").trim();
+            if (coords && coords.includes(",")) {
+                const cleanCoords = coords.replace(/\s+/g, "");
+                return `https://www.google.com/maps?q=${encodeURIComponent(cleanCoords)}`;
+            }
+            if (order.mapsUrl) {
+                return order.mapsUrl;
+            }
+            const query = order.addressRef || "Santiago de los Caballeros, Republica Dominicana";
+            return `https://www.google.com/maps?q=${encodeURIComponent(query)}`;
+        }
+
+        function refreshAdminWhatsappLinks(courier = null) {
+            const text = courier
+                ? `Hola Administrador CANAI, soy ${courier.name} (${courier.code}, +1 ${courier.phone}) desde CANAI Mensajeros en Santiago, RD.`
+                : `Hola Administrador CANAI, necesito acceso o soporte en CANAI Mensajeros (Santiago, RD).`;
+
+            const href = `https://wa.me/${ADMIN_WHATSAPP_INTL}?text=${encodeURIComponent(text)}`;
+            ["headerAdminWhatsappBtn", "loginAdminWhatsappBtn", "dashAdminWhatsappBtn", "profileAdminWhatsappBtn", "floatingAdminWhatsappBtn"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.href = href;
+            });
+        }
+
+        // 1. INICIO DE SESIÓN DE MENSAJERO AUTORIZADO
+        function showCourierAuthAlert(title, text) {
+            document.getElementById("courierAuthAlertTitle").textContent = title;
+            document.getElementById("courierAuthAlertText").textContent = text;
+            document.getElementById("courierAuthAlert").classList.remove("hidden");
+        }
+
+        function hideCourierAuthAlert() {
+            document.getElementById("courierAuthAlert").classList.add("hidden");
+        }
+
+        async function handleCourierLogin(event) {
+            event.preventDefault(); hideCourierAuthAlert();
+            const email = document.getElementById("loginCourierIdentifier").value.trim();
+            const password = document.getElementById("loginCourierPin").value;
+            try {
+                const cred = await canaiAuth.signInWithEmailAndPassword(email, password);
+                const profile = await canaiGetProfile(cred.user);
+                if (profile.role !== "courier") throw new Error("Esta cuenta no está autorizada para CANAI Mensajeros.");
+                if (!profile.entityId) throw new Error("Falta entityId en users/" + cred.user.uid + ". El administrador debe vincular esta cuenta con el mensajero.");
+                loadNetworkState();
+                const courier = couriers.find(c => String(c.id) === String(profile.entityId));
+                if (!courier) throw new Error("No se encontró la ficha de mensajero vinculada. Verifica entityId.");
+                if (courier.accountStatus === "Suspendido" || courier.accountStatus === "Inactivo") throw new Error("Tu perfil de mensajero está deshabilitado. Contacta al administrador.");
+                activeCourierId = courier.id; document.getElementById("courierLoginForm").reset();
+                saveNetworkState(false); renderCourierAppView(); showToast(`Turno iniciado • ${courier.name} (${courier.code})`);
+            } catch (err) {
+                await canaiAuth.signOut().catch(()=>{});
+                showCourierAuthAlert("No se pudo iniciar sesión", err.code === "auth/invalid-credential" ? "Correo o contraseña incorrectos." : (err.message || "Verifica tu conexión y configuración."));
+            }
+        }
+
+        function logoutCourierSession() {
+            activeCourierId = null;
+            saveNetworkState(false);
+            canaiAuth.signOut().finally(() => renderCourierAppView());
+        }
+
+        // SWITCH DE ESTADO DEL REPARTIDOR ("Disponible" / "En Ruta" / "Fuera de Turno")
+        function changeCourierPresence(newPresence) {
+            if (!activeCourierId) return;
+            const idx = couriers.findIndex(m => m.id === activeCourierId);
+            if (idx === -1) return;
+
+            couriers[idx].status = newPresence;
+            saveNetworkState(true);
+            renderCourierHeaderAndKpis(couriers[idx]);
+            showToast(`Estado actualizado: ${newPresence}`);
+        }
+
+        // NAVEGACIÓN POR 4 PESTAÑAS EXCLUSIVAS DE MENSAJERO
+        function setCourierSectionTab(tabKey) {
+            currentCourierTab = tabKey;
+
+            const panelIds = {
+                bandeja_rutas: "tabPanelBandejaRutas",
+                mapa_vivo: "tabPanelMapaVivo",
+                chat_empresas: "tabPanelChatEmpresas",
+                perfil_flota: "tabPanelPerfilFlota"
+            };
+
+            Object.entries(panelIds).forEach(([key, id]) => {
+                document.getElementById(id).classList.toggle("hidden", key !== tabKey);
+            });
+
+            document.querySelectorAll(".courier-nav-tab").forEach(btn => {
+                const isSelected = btn.dataset.courierTab === tabKey;
+                btn.className = isSelected
+                    ? "courier-nav-tab py-3 px-3.5 rounded-xl font-display font-extrabold text-xs sm:text-sm bg-canai-orange text-white shadow-orange-cta transition-all text-center"
+                    : "courier-nav-tab py-3 px-3.5 rounded-xl font-display font-extrabold text-xs sm:text-sm bg-canai-beige text-canai-blue hover:bg-canai-beigeDark border border-canai-beigeDark transition-all text-center";
+            });
+
+            const activeCourier = couriers.find(m => m.id === activeCourierId);
+            if (activeCourier) {
+                if (tabKey === "bandeja_rutas") renderCourierOrdersTray(activeCourier);
+                if (tabKey === "mapa_vivo") renderLiveSantiagoRouteMap();
+                if (tabKey === "chat_empresas") renderCourierLiveChat();
+                if (tabKey === "perfil_flota") renderCourierProfileReadOnly(activeCourier);
+            }
+        }
+
+        // RENDER GENERAL DE LA APLICACIÓN
+        function renderCourierAppView() {
+            const authSec = document.getElementById("courierAuthSection");
+            const dashSec = document.getElementById("courierDashboardSection");
+            const logoutBtn = document.getElementById("logoutCourierBtn");
+            const statusSwitch = document.getElementById("headerCourierStatusSwitch");
+            const subtitle = document.getElementById("headerCourierSubtitle");
+            const emptyBanner = document.getElementById("emptyFleetSyncBanner");
+
+            const activeCourier = couriers.find(m => m.id === activeCourierId) || null;
+            refreshAdminWhatsappLinks(activeCourier);
+
+            if (!activeCourier) {
+                authSec.classList.remove("hidden");
+                dashSec.classList.add("hidden");
+                logoutBtn.classList.add("hidden");
+                statusSwitch.classList.add("hidden");
+                statusSwitch.classList.remove("inline-flex");
+                subtitle.textContent = "Santiago de los Caballeros, RD • Operación Oficial de Última Milla";
+                emptyBanner.classList.toggle("hidden", couriers.length > 0);
+                return;
+            }
+
+            authSec.classList.add("hidden");
+            dashSec.classList.remove("hidden");
+            logoutBtn.classList.remove("hidden");
+            statusSwitch.classList.remove("hidden");
+            statusSwitch.classList.add("inline-flex");
+            subtitle.textContent = `${activeCourier.name} (${activeCourier.code}) • +1 ${activeCourier.phone}`;
+
+            renderCourierHeaderAndKpis(activeCourier);
+            renderCourierOrdersTray(activeCourier);
+            populateLiveMapOrderSelector(activeCourier);
+            renderLiveSantiagoRouteMap();
+            populateCourierChatCompanySelector(activeCourier);
+            renderCourierLiveChat();
+            renderCourierProfileReadOnly(activeCourier);
+            setCourierSectionTab(currentCourierTab);
+        }
+
+        function getCourierRelevantOrders(courier) {
+            return sharedOrders.filter(o => !o.courierId || o.courierId === courier.id);
+        }
+
+        function renderCourierHeaderAndKpis(courier) {
+            document.getElementById("dashCourierPresenceBadge").textContent = courier.status || "Disponible";
+            document.getElementById("dashCourierCodeBadge").textContent = courier.code;
+            document.getElementById("dashCourierVehicleBadge").textContent = `${courier.vehicle} • Placa: ${courier.plate || "N/A"}`;
+            document.getElementById("dashCourierNameTitle").textContent = courier.name;
+            document.getElementById("dashCourierDetailsText").textContent =
+                `+1 ${courier.phone} • Zona: ${courier.zone}`;
+
+            // Actualizar botones del switch superior de estado
+            document.querySelectorAll(".presence-switch-btn").forEach(btn => {
+                const isSelected = btn.dataset.presence === (courier.status || "Disponible");
+                if (isSelected) {
+                    btn.className = "presence-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-canai-orange text-white shadow transition-all";
+                } else {
+                    btn.className = "presence-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold text-canai-beigeDark hover:text-white transition-all";
+                }
+            });
+
+            // 4 KPIs Superiores
+            const myOrders = getCourierRelevantOrders(courier);
+            const assignedCount = myOrders.length;
+            const inRouteCount = myOrders.filter(o => ["aceptada", "recogida", "en_ruta"].includes(o.status)).length;
+            const deliveredCount = myOrders.filter(o => o.status === "entregada").length;
+            const returnsCount = myOrders.filter(o => ["retorno_gratis", "retorno_curso", "retornado_gratis"].includes(o.status)).length;
+
+            document.getElementById("kpiAssignedCount").textContent = assignedCount;
+            document.getElementById("kpiInRouteCount").textContent = inRouteCount;
+            document.getElementById("kpiDeliveredCount").textContent = deliveredCount;
+            document.getElementById("kpiReturnsCount").textContent = returnsCount;
+        }
+
+        // PESTAÑA 1: BANDEJA DE PEDIDOS Y RUTAS
+        function setTrayStatusFilter(filterKey) {
+            currentTrayFilter = filterKey;
+            const activeCourier = couriers.find(m => m.id === activeCourierId);
+            if (activeCourier) {
+                renderCourierOrdersTray(activeCourier);
+            }
+        }
+
+        function matchesTrayFilter(order, filterKey) {
+            if (filterKey === "todos") return true;
+            if (filterKey === "pendientes") {
+                return ["enviada", "asignado"].includes(order.status);
+            }
+            if (filterKey === "en_ruta") {
+                return ["aceptada", "recogida", "en_ruta"].includes(order.status);
+            }
+            if (filterKey === "entregados") {
+                return order.status === "entregada";
+            }
+            if (filterKey === "retorno_gratis") {
+                return ["retorno_gratis", "retorno_curso", "retornado_gratis"].includes(order.status);
+            }
+            return true;
+        }
+
+        function getOrderStatusBadge(status) {
+            const map = {
+                enviada: { label: "Pendiente de Recoger", cls: "bg-canai-orange text-white" },
+                asignado: { label: "Pendiente de Recoger", cls: "bg-canai-orange text-white" },
+                aceptada: { label: "Aceptado / Recogido", cls: "bg-canai-blue text-white" },
+                recogida: { label: "Recogido en Empresa", cls: "bg-canai-blue text-white" },
+                en_ruta: { label: "En Camino al Cliente", cls: "bg-canai-orange text-white" },
+                entregada: { label: "Entrega Confirmada", cls: "bg-canai-blue text-white" },
+                retorno_gratis: { label: "Retorno GRATIS (RD$ 0)", cls: "bg-canai-orange text-white" },
+                retorno_curso: { label: "Retorno GRATIS (RD$ 0)", cls: "bg-canai-orange text-white" },
+                retornado_gratis: { label: "Retorno GRATIS (RD$ 0)", cls: "bg-canai-blue text-white" }
+            };
+            return map[status] || map.enviada;
+        }
+
+        function renderCourierOrdersTray(courier) {
+            document.querySelectorAll(".tray-filter-btn").forEach(btn => {
+                const isSelected = btn.dataset.trayFilter === currentTrayFilter;
+                btn.className = isSelected
+                    ? "tray-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-canai-orange text-white shadow-orange-cta transition-all"
+                    : "tray-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-canai-beige text-canai-blue hover:bg-canai-beigeDark border border-canai-beigeDark transition-all";
+            });
+
+            const myOrders = getCourierRelevantOrders(courier).filter(o => matchesTrayFilter(o, currentTrayFilter));
+            document.getElementById("ordersTrayCounterBadge").textContent =
+                `${myOrders.length} ${myOrders.length === 1 ? "pedido" : "pedidos"}`;
+
+            const grid = document.getElementById("courierOrdersTrayGrid");
+            if (myOrders.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-canai-beige border border-canai-beigeDark rounded-2xl p-8 text-center space-y-1.5">
+                        <p class="font-display font-extrabold text-base text-canai-blue">No hay pedidos en este filtro</p>
+                        <p class="text-xs text-canai-blue/75">Cuando una empresa envíe un pedido desde CANAI Empresas, aparecerá aquí automáticamente en tiempo real.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = myOrders.map(order => {
+                const badge = getOrderStatusBadge(order.status);
+                const googleMapsUrl = buildGoogleMapsPinUrl(order);
+                const isReturn = ["retorno_gratis", "retorno_curso", "retornado_gratis"].includes(order.status);
+                const isCompleted = order.status === "entregada" || isReturn;
+
+                const waCustomerUrl = buildWaLink(
+                    order.customerPhone,
+                    `Hola ${order.customerName}, soy *${courier.name}* (${courier.code}) de *CANAI Mensajeros* con tu pedido #${order.id} de *${order.companyName}*.`
+                );
+
+                return `
+                    <article class="bg-canai-beige border-2 ${isReturn || order.status === "enviada" ? "border-canai-orange" : "border-canai-beigeDark"} rounded-3xl p-5 space-y-4 flex flex-col justify-between">
+                        <div class="space-y-3">
+                            <!-- Cabecera Pedido + Empresa Remitente -->
+                            <div class="flex flex-wrap items-start justify-between gap-2 border-b border-canai-beigeDark pb-3">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-mono text-xs font-extrabold bg-canai-blue text-white px-2.5 py-0.5 rounded-lg">#${order.id}</span>
+                                        <span class="text-[11px] font-bold text-canai-blue/70">${order.createdAt || "Hoy"}</span>
+                                    </div>
+                                    <h4 class="font-display font-extrabold text-lg text-canai-blue mt-1">${order.companyName}</h4>
+                                    <p class="text-xs text-canai-blue/80">Recogida: <strong>${order.pickupAddress || "Santiago, RD"}</strong></p>
+                                </div>
+                                <span class="text-[11px] font-extrabold px-3 py-1 rounded-full ${badge.cls}">
+                                    ${badge.label}
+                                </span>
+                            </div>
+
+                            <!-- Destinatario + Llamar y WhatsApp -->
+                            <div class="bg-canai-beigeCard border border-canai-beigeDark rounded-2xl p-3.5 space-y-2 text-xs">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <span class="text-[10px] font-extrabold uppercase text-canai-orange">Cliente Destinatario</span>
+                                        <p class="font-display font-extrabold text-sm text-canai-blue">${order.customerName}</p>
+                                        <p class="font-mono text-xs text-canai-blue/80">+1 ${order.customerPhone}</p>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <a href="tel:+1${extractDigits(order.customerPhone)}" class="bg-canai-blue hover:bg-canai-blueLight text-white font-bold px-3 py-1.5 rounded-xl transition-colors">
+                                            Llamar
+                                        </a>
+                                        <a href="${waCustomerUrl}" target="_blank" rel="noopener noreferrer" class="bg-canai-beige border border-canai-blue/25 hover:bg-canai-beigeDark text-canai-blue font-bold px-3 py-1.5 rounded-xl transition-colors">
+                                            WhatsApp
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <p class="text-canai-blue"><strong>Dirección / Ref.:</strong> ${order.addressRef}</p>
+                                <p class="text-canai-blue"><strong>Paquete:</strong> ${order.packageDetail}</p>
+
+                                <div class="flex items-center justify-between pt-1.5 border-t border-canai-beigeDark">
+                                    <span class="font-bold text-canai-blue/75">Cobro al Cliente:</span>
+                                    ${order.paymentType === "contraentrega"
+                                        ? `<span class="font-display font-extrabold text-sm text-canai-orange">Contra Entrega: RD$ ${Number(order.codAmount || 0).toLocaleString("es-DO")}</span>`
+                                        : `<span class="font-display font-extrabold text-xs bg-canai-blue text-white px-2.5 py-1 rounded-lg">Pagado Previo (RD$ 0)</span>`
+                                    }
+                                </div>
+
+                                <div class="flex items-center justify-between pt-1 text-[11px]">
+                                    <span class="font-bold text-canai-blue/75">Coordenadas GPS:</span>
+                                    <span class="font-mono font-extrabold bg-canai-blue text-white px-2 py-0.5 rounded">${order.coords || "19.4517, -70.6970"}</span>
+                                </div>
+                            </div>
+
+                            <!-- Botón Naranja Gigante: Abrir Ruta GPS en Google Maps -->
+                            <a
+                                href="${googleMapsUrl}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="w-full bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-sm py-3.5 px-4 rounded-2xl shadow-orange-cta flex items-center justify-center gap-2 transition-all"
+                            >
+                                <span>Abrir Ruta GPS en Google Maps</span>
+                                <span>↗</span>
+                            </a>
+                        </div>
+
+                        <!-- Control Paso a Paso de Estado + Botón de Seguridad Retorno GRATIS (RD$ 0) -->
+                        <div class="space-y-2 pt-2 border-t border-canai-beigeDark">
+                            ${["enviada", "asignado"].includes(order.status) ? `
+                                <button
+                                    type="button"
+                                    onclick="advanceCourierOrderStatus('${order.id}', 'aceptada')"
+                                    class="w-full bg-canai-blue hover:bg-canai-blueLight text-white font-display font-extrabold text-xs sm:text-sm py-3 px-4 rounded-2xl transition-all"
+                                >
+                                    Aceptar y Recoger en Empresa →
+                                </button>
+                            ` : ""}
+
+                            ${["aceptada", "recogida"].includes(order.status) ? `
+                                <button
+                                    type="button"
+                                    onclick="advanceCourierOrderStatus('${order.id}', 'en_ruta')"
+                                    class="w-full bg-canai-blue hover:bg-canai-blueLight text-white font-display font-extrabold text-xs sm:text-sm py-3 px-4 rounded-2xl transition-all"
+                                >
+                                    En Camino al Cliente →
+                                </button>
+                            ` : ""}
+
+                            ${order.status === "en_ruta" ? `
+                                <div class="grid grid-cols-1 gap-2">
+                                    <button
+                                        type="button"
+                                        onclick="advanceCourierOrderStatus('${order.id}', 'entregada')"
+                                        class="w-full bg-canai-blue hover:bg-canai-blueLight text-white font-display font-extrabold text-xs sm:text-sm py-3 px-4 rounded-2xl transition-all"
+                                    >
+                                        Confirmar Entrega Exitosa ✓
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onclick="advanceCourierOrderStatus('${order.id}', 'retorno_gratis')"
+                                        class="w-full bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-xs sm:text-sm py-3 px-4 rounded-2xl shadow-orange-cta transition-all"
+                                    >
+                                        Cliente no recibe → Activar Retorno GRATIS (RD$ 0)
+                                    </button>
+                                </div>
+                            ` : ""}
+
+                            ${isCompleted ? `
+                                <div class="bg-canai-beigeCard border border-canai-beigeDark rounded-2xl px-3.5 py-2.5 text-xs flex items-center justify-between gap-2">
+                                    <span class="font-extrabold text-canai-blue">
+                                        ${order.status === "entregada"
+                                            ? "✓ Entrega completada y notificada a la empresa"
+                                            : "Retorno GRATIS (RD$ 0) activado y notificado a la empresa"}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onclick="openOrderInLiveMap('${order.id}')"
+                                        class="text-canai-orange font-bold underline shrink-0"
+                                    >
+                                        Ver Mapa
+                                    </button>
+                                </div>
+                            ` : `
+                                <div class="flex items-center justify-between text-[11px] pt-0.5">
+                                    <button type="button" onclick="openOrderInLiveMap('${order.id}')" class="font-bold text-canai-blue underline">
+                                        Ver en Mapa Santiago
+                                    </button>
+                                    <button type="button" onclick="openChatForCompany('${order.companyId}')" class="font-bold text-canai-orange underline">
+                                        Chat con ${order.companyName}
+                                    </button>
+                                </div>
+                            `}
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function advanceCourierOrderStatus(orderId, nextStatus) {
+            const courier = couriers.find(m => m.id === activeCourierId);
+            const idx = sharedOrders.findIndex(o => o.id === orderId);
+            if (!courier || idx === -1) return;
+
+            const order = sharedOrders[idx];
+            order.courierId = courier.id;
+            order.courierName = courier.name;
+            order.courierPhone = courier.phone;
+            order.status = nextStatus;
+
+            // Sincronizar presencia del repartidor según la acción
+            const cIdx = couriers.findIndex(m => m.id === courier.id);
+            if (cIdx !== -1) {
+                if (nextStatus === "en_ruta") {
+                    couriers[cIdx].status = "En Ruta";
+                } else if (nextStatus === "entregada" || nextStatus === "retorno_gratis") {
+                    couriers[cIdx].status = "Disponible";
+                }
+            }
+
+            const notificationTexts = {
+                aceptada: `Pedido #${order.id} aceptado y recogido en ${order.companyName}.`,
+                en_ruta: `Estoy en camino al cliente ${order.customerName} (${order.coords || "Santiago, RD"}) con el pedido #${order.id}.`,
+                entregada: `Entrega exitosa confirmada del pedido #${order.id} a ${order.customerName}.`,
+                retorno_gratis: `Cliente no recibe el pedido #${order.id}. Se activa Retorno GRATIS (RD$ 0) devolviendo el paquete a ${order.companyName} sin costo adicional.`
+            };
+
+            if (notificationTexts[nextStatus]) {
+                sharedMessages.push({
+                    id: "msg-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+                    companyId: order.companyId,
+                    courierId: courier.id,
+                    senderRole: "courier",
+                    senderName: `${courier.name} (${courier.code})`,
+                    text: notificationTexts[nextStatus],
+                    time: new Date().toLocaleTimeString("es-DO", { hour: "2-digit", minute: "2-digit" })
+                });
+            }
+
+            saveNetworkState(true);
+            renderCourierAppView();
+
+            if (nextStatus === "retorno_gratis") {
+                showToast(`Retorno GRATIS (RD$ 0) activado y notificado a ${order.companyName}`);
+            } else {
+                showToast(`Pedido #${order.id} actualizado y sincronizado`);
+            }
+        }
+
+        // PESTAÑA 2: MAPA DE RUTA EN VIVO (SANTIAGO)
+        function populateLiveMapOrderSelector(courier) {
+            const select = document.getElementById("liveMapOrderSelect");
+            const prev = select.value;
+            const myOrders = getCourierRelevantOrders(courier);
+
+            if (myOrders.length === 0) {
+                select.innerHTML = `<option value="">Sin pedidos activos en ruta</option>`;
+                return;
+            }
+
+            select.innerHTML = myOrders.map(o =>
+                `<option value="${o.id}">#${o.id} • ${o.companyName} → ${o.customerName}</option>`
+            ).join("");
+
+            if (prev && myOrders.some(o => o.id === prev)) {
+                select.value = prev;
+            }
+        }
+
+        function openOrderInLiveMap(orderId) {
+            const select = document.getElementById("liveMapOrderSelect");
+            if (select) {
+                select.value = orderId;
+            }
+            setCourierSectionTab("mapa_vivo");
+        }
+
+        function renderLiveSantiagoRouteMap() {
+            const courier = couriers.find(m => m.id === activeCourierId);
+            const selectedId = document.getElementById("liveMapOrderSelect").value;
+            const myOrders = courier ? getCourierRelevantOrders(courier) : [];
+            const order = myOrders.find(o => o.id === selectedId) || myOrders[0] || null;
+
+            const detailsCard = document.getElementById("liveMapOrderDetailsCard");
+            const coordsDisplay = document.getElementById("liveMapCoordsDisplay");
+            const pickupLabel = document.getElementById("mapPickupLabel");
+            const deliveryLabel = document.getElementById("mapDeliveryLabel");
+            const deliveryMarker = document.getElementById("mapDeliveryMarker");
+            const routeLine = document.getElementById("routeConnectingLine");
+
+            if (!order) {
+                coordsDisplay.textContent = "19.4517, -70.6970";
+                pickupLabel.textContent = "Recogida Empresa";
+                deliveryLabel.textContent = "Pin Cliente";
+                detailsCard.innerHTML = `
+                    <p class="font-display font-extrabold text-base text-canai-blue">Sin Ruta Seleccionada</p>
+                    <p class="text-xs text-canai-blue/75 leading-relaxed">
+                        Cuando tengas un pedido asignado en la bandeja, podrás visualizar aquí los pines de recogida y entrega junto con el enlace directo a Google Maps.
+                    </p>
+                `;
+                return;
+            }
+
+            const coords = order.coords || "19.4517, -70.6970";
+            const parts = coords.split(",");
+            const lat = parseFloat(parts[0]) || 19.4517;
+            const lng = parseFloat(parts[1]) || -70.6970;
+
+            // Mapeo proporcional de coordenadas de Santiago al lienzo SVG
+            const xPct = Math.max(18, Math.min(86, (((lng - (-70.6970)) / 0.0380) + 0.5) * 100));
+            const yPct = Math.max(18, Math.min(84, ((0.5 - (lat - 19.4517) / 0.0320)) * 100));
+
+            deliveryMarker.style.left = `${xPct.toFixed(1)}%`;
+            deliveryMarker.style.top = `${yPct.toFixed(1)}%`;
+
+            const svgX2 = Math.round((xPct / 100) * 600);
+            const svgY2 = Math.round((yPct / 100) * 340);
+            routeLine.setAttribute("x2", String(svgX2));
+            routeLine.setAttribute("y2", String(svgY2));
+
+            pickupLabel.textContent = `Recogida: ${order.companyName}`;
+            deliveryLabel.textContent = `Entrega: ${order.customerName}`;
+            coordsDisplay.textContent = coords;
+
+            const googleMapsUrl = buildGoogleMapsPinUrl(order);
+
+            detailsCard.innerHTML = `
+                <div class="space-y-1">
+                    <span class="font-mono text-xs font-extrabold bg-canai-blue text-white px-2.5 py-0.5 rounded">#${order.id}</span>
+                    <h4 class="font-display font-extrabold text-lg text-canai-blue pt-1">${order.companyName}</h4>
+                    <p class="text-xs text-canai-blue/80">Recogida: <strong>${order.pickupAddress || "Santiago, RD"}</strong></p>
+                </div>
+
+                <div class="bg-canai-beigeCard border border-canai-beigeDark rounded-2xl p-3.5 space-y-1.5 text-xs">
+                    <p class="text-canai-blue"><strong>Cliente:</strong> ${order.customerName} (+1 ${order.customerPhone})</p>
+                    <p class="text-canai-blue"><strong>Destino:</strong> ${order.addressRef}</p>
+                    <p class="text-canai-blue"><strong>Paquete:</strong> ${order.packageDetail}</p>
+                    <p class="font-extrabold ${order.paymentType === "contraentrega" ? "text-canai-orange" : "text-canai-blue"}">
+                        ${order.paymentType === "contraentrega"
+                            ? `Cobrar Contra Entrega: RD$ ${Number(order.codAmount || 0).toLocaleString("es-DO")}`
+                            : "Pagado Previo (RD$ 0)"}
+                    </p>
+                </div>
+
+                <a
+                    href="${googleMapsUrl}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="w-full bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-xs sm:text-sm py-3.5 px-4 rounded-2xl shadow-orange-cta flex items-center justify-center gap-2 transition-all"
+                >
+                    <span>Abrir Ruta GPS en Google Maps</span>
+                    <span>↗</span>
+                </a>
+            `;
+        }
+
+        // PESTAÑA 3: CHAT CON EMPRESAS
+        function populateCourierChatCompanySelector(courier) {
+            const select = document.getElementById("courierChatCompanySelect");
+            const prev = select.value;
+
+            // Combinar empresas del registro y empresas presentes en pedidos/mensajes
+            const companyMap = new Map();
+            companies.forEach(c => companyMap.set(c.id, c.name));
+            sharedOrders.forEach(o => {
+                if (o.companyId && !companyMap.has(o.companyId)) {
+                    companyMap.set(o.companyId, o.companyName || "Empresa Aliada");
+                }
+            });
+            sharedMessages.forEach(m => {
+                if (m.companyId && !companyMap.has(m.companyId)) {
+                    companyMap.set(m.companyId, m.senderRole === "company" ? m.senderName : "Empresa Aliada");
+                }
+            });
+
+            const entries = Array.from(companyMap.entries());
+            if (entries.length === 0) {
+                select.innerHTML = `<option value="">Sin empresas conectadas aún</option>`;
+                return;
+            }
+
+            select.innerHTML = entries.map(([id, name]) =>
+                `<option value="${id}">${name}</option>`
+            ).join("");
+
+            if (prev && companyMap.has(prev)) {
+                select.value = prev;
+            } else {
+                const firstOrder = getCourierRelevantOrders(courier)[0];
+                if (firstOrder && companyMap.has(firstOrder.companyId)) {
+                    select.value = firstOrder.companyId;
+                }
+            }
+        }
+
+        function openChatForCompany(companyId) {
+            const select = document.getElementById("courierChatCompanySelect");
+            if (select && Array.from(select.options).some(opt => opt.value === companyId)) {
+                select.value = companyId;
+            }
+            setCourierSectionTab("chat_empresas");
+        }
+
+        function renderCourierLiveChat() {
+            const courier = couriers.find(m => m.id === activeCourierId);
+            const companyId = document.getElementById("courierChatCompanySelect").value;
+            const box = document.getElementById("courierLiveChatBox");
+
+            if (!courier || !companyId) {
+                box.innerHTML = `<p class="text-center text-canai-blue/65 py-10">Selecciona una empresa remitente para iniciar la conversación.</p>`;
+                return;
+            }
+
+            const thread = sharedMessages.filter(m =>
+                m.companyId === companyId && (!m.courierId || m.courierId === courier.id)
+            );
+
+            if (thread.length === 0) {
+                box.innerHTML = `<p class="text-center text-canai-blue/65 py-10">Aún no hay mensajes con esta empresa. Envía una actualización rápida o escribe abajo.</p>`;
+                return;
+            }
+
+            box.innerHTML = thread.map(msg => {
+                const isMine = msg.senderRole === "courier";
+                return `
+                    <div class="${isMine
+                        ? "bg-canai-blue text-white ml-6"
+                        : "bg-canai-beigeCard border border-canai-beigeDark text-canai-blue mr-6"
+                    } rounded-2xl p-3 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 text-[10px] mb-1 ${isMine ? "text-canai-beigeDark" : "text-canai-blue/70"}">
+                            <span class="font-extrabold">${msg.senderName}</span>
+                            <span>${msg.time}</span>
+                        </div>
+                        <p class="leading-snug font-medium">${msg.text}</p>
+                    </div>
+                `;
+            }).join("");
+
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function dispatchCourierChatMessage(text) {
+            const courier = couriers.find(m => m.id === activeCourierId);
+            const companyId = document.getElementById("courierChatCompanySelect").value;
+            const cleanText = (text || "").trim();
+
+            if (!courier || !companyId || !cleanText) return;
+
+            sharedMessages.push({
+                id: "msg-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+                companyId,
+                courierId: courier.id,
+                senderRole: "courier",
+                senderName: `${courier.name} (${courier.code})`,
+                text: cleanText,
+                time: new Date().toLocaleTimeString("es-DO", { hour: "2-digit", minute: "2-digit" })
+            });
+
+            saveNetworkState(true);
+            renderCourierLiveChat();
+            showToast("Mensaje enviado en tiempo real a la empresa");
+        }
+
+        function sendCourierQuickChat(presetText) {
+            dispatchCourierChatMessage(presetText);
+        }
+
+        function handleCourierSendChat(event) {
+            event.preventDefault();
+            const input = document.getElementById("courierChatInput");
+            const val = input.value.trim();
+            if (!val) return;
+            dispatchCourierChatMessage(val);
+            input.value = "";
+        }
+
+        // PESTAÑA 4: MI PERFIL DE FLOTA (SOLO LECTURA)
+        function renderCourierProfileReadOnly(courierParam) {
+            const courier = courierParam || couriers.find(m => m.id === activeCourierId);
+            if (!courier) return;
+
+            const grid = document.getElementById("courierProfileReadOnlyGrid");
+            const items = [
+                { label: "Nombre Completo", value: courier.name },
+                { label: "Código de Flota", value: courier.code },
+                { label: "Teléfono Registrado (+1 RD)", value: `+1 ${courier.phone}` },
+                { label: "Vehículo / Placa", value: `${courier.vehicle} • ${courier.plate || "Registrada"}` },
+                { label: "Zona Operativa Asignada", value: courier.zone },
+                { label: "Estado de Cuenta", value: `${courier.accountStatus || "Habilitado"} (${courier.status || "Disponible"})` }
+            ];
+
+            grid.innerHTML = items.map(item => `
+                <div class="bg-canai-beige border border-canai-beigeDark rounded-2xl p-4">
+                    <dt class="text-[11px] font-extrabold uppercase text-canai-blue/70">${item.label}</dt>
+                    <dd class="font-display font-bold text-sm sm:text-base text-canai-blue mt-1">${item.value}</dd>
+                </div>
+            `).join("");
+        }
+
+        // SINCRONIZACIÓN EN TIEMPO REAL ENTRE PESTAÑAS Y APPS
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById("courierToast");
+            document.getElementById("courierToastText").textContent = msg;
+            toast.classList.remove("opacity-0", "translate-y-4");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-4");
+            }, 3200);
+        }
+
+        function syncFromNetwork() {
+            const keptCourierId = activeCourierId;
+            loadNetworkState();
+            if (keptCourierId && couriers.some(m => m.id === keptCourierId)) {
+                activeCourierId = keptCourierId;
+            } else if (keptCourierId) {
+                activeCourierId = null;
+                saveNetworkState(false);
+            }
+            renderCourierAppView();
+            if (activeCourierId) {
+                showToast("Sincronizado en tiempo real con la red CANAI");
+            }
+        }
+
+        if (networkChannel) {
+            networkChannel.onmessage = () => syncFromNetwork();
+        }
+
+        window.addEventListener("storage", (event) => {
+            if (Object.values(STORAGE_KEYS).includes(event.key)) {
+                syncFromNetwork();
+            }
+        });
+
+        window.addEventListener("DOMContentLoaded", () => {
+            loadNetworkState();
+            refreshAdminWhatsappLinks(null);
+            renderCourierAppView();
+        });
+    </script>
+<script>
+// CANAI CLOUD BRIDGE — Firebase Firestore
+let canaiCourierUnsubs=[];
+function canaiCourierStop(){canaiCourierUnsubs.forEach(u=>{try{u()}catch(e){}});canaiCourierUnsubs=[];}
+function canaiCourierWatch(uid){canaiCourierStop();const watch=(col,cb)=>canaiCourierUnsubs.push(canaiDb.collection(col).where('courierUid','==',uid).onSnapshot(s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),e=>{console.error('CANAI '+col,e);showToast('Error de sincronización: '+col)}));watch('orders',rows=>{sharedOrders=rows;renderCourierAppView();});watch('messages',rows=>{sharedMessages=rows;renderCourierLiveChat();});}
+window.handleCourierLogin=async function(event){event.preventDefault();hideCourierAuthAlert();const email=document.getElementById('loginCourierIdentifier').value.trim(),password=document.getElementById('loginCourierPin').value;try{const cred=await canaiAuth.signInWithEmailAndPassword(email,password);const profile=await canaiGetProfile(cred.user);if(profile.role!=='courier'||!profile.entityId)throw new Error('Cuenta no autorizada o sin ficha vinculada.');const snap=await canaiDb.collection('couriers').doc(profile.entityId).get();if(!snap.exists)throw new Error('No existe la ficha del mensajero.');const c={...snap.data(),id:snap.id};if(c.ownerUid!==cred.user.uid||c.active!==true)throw new Error('La ficha está inactiva o no corresponde a esta cuenta.');couriers=[c];activeCourierId=c.id;window.canaiCurrentUid=cred.user.uid;document.getElementById('courierLoginForm').reset();canaiCourierWatch(cred.user.uid);renderCourierAppView();showToast('Conectado a CANAI en la nube.');}catch(err){await canaiAuth.signOut().catch(()=>{});showCourierAuthAlert('No se pudo iniciar sesión',err.message||'Verifica tu conexión.');}};
+window.changeCourierPresence=async function(newPresence){const c=couriers.find(x=>x.id===activeCourierId);if(!c||!canaiAuth.currentUser)return;try{await canaiDb.collection('couriers').doc(c.id).update({status:newPresence,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});c.status=newPresence;renderCourierHeaderAndKpis(c);showToast('Estado actualizado en la nube.');}catch(e){console.error(e);showToast('No se pudo actualizar el estado.');}};
+window.advanceCourierOrderStatus=async function(orderId,nextStatus){const c=couriers.find(x=>x.id===activeCourierId),o=sharedOrders.find(x=>x.id===orderId);if(!c||!o)return;const map={aceptada:'accepted',en_ruta:'in_transit',entregada:'delivered',retorno_gratis:'failed'};const status=map[nextStatus]||nextStatus;try{await canaiDb.collection('orders').doc(orderId).update({status,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),...(status==='delivered'?{completedAt:firebase.firestore.FieldValue.serverTimestamp()}:{}),...(status==='failed'?{failureReason:'Retorno solicitado'}:{})});const text=`Pedido #${orderId}: ${nextStatus} por ${c.name}.`;await canaiDb.collection('messages').add({orderId,companyUid:o.companyUid,courierUid:canaiAuth.currentUser.uid,senderUid:canaiAuth.currentUser.uid,companyId:o.companyId,courierId:c.id,senderRole:'courier',senderName:c.name,text,createdAt:firebase.firestore.FieldValue.serverTimestamp()});showToast('Pedido actualizado en tiempo real.');}catch(e){console.error(e);showToast('No se pudo actualizar el pedido. Revisa las reglas.');}};
+window.dispatchCourierChatMessage=async function(text){const courier=couriers.find(c=>c.id===activeCourierId),companyId=document.getElementById('courierChatCompanySelect').value,clean=(text||'').trim();if(!courier||!companyId||!clean||!canaiAuth.currentUser)return;const order=sharedOrders.filter(o=>o.companyId===companyId).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))[0];if(!order){showToast('No hay un pedido activo de esta empresa para vincular el chat.');return;}try{await canaiDb.collection('messages').add({orderId:order.id,companyUid:order.companyUid,courierUid:canaiAuth.currentUser.uid,senderUid:canaiAuth.currentUser.uid,companyId,courierId:courier.id,senderRole:'courier',senderName:courier.name,text:clean,createdAt:firebase.firestore.FieldValue.serverTimestamp()});showToast('Mensaje enviado.');}catch(e){console.error(e);showToast('No se pudo enviar el mensaje.');}};
+const oldCourierLogout=window.logoutCourierSession;window.logoutCourierSession=function(){canaiCourierStop();if(oldCourierLogout)oldCourierLogout();};
+</script>
+<script>if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(console.error));}</script>
+</body>
+</html>

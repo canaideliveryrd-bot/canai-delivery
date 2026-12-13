@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CANAI Admin Central | Control Maestro de Red — Javier Sanchez</title>
+
+    <!-- Tipografías Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Sistema Visual Estricto 60-30-10 de CANAI -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+                    },
+                    colors: {
+                        canai: {
+                            // 60% AZUL MARINO PROFUNDO (Dominante)
+                            blue: '#0F2C59',
+                            blueDark: '#091B38',
+                            blueLight: '#1A3F7A',
+                            // 30% BEIGE CÁLIDO (Superficie y descanso visual)
+                            beige: '#F8F5F0',
+                            beigeDark: '#EADBC8',
+                            beigeCard: '#FFFDF9',
+                            // 10% NARANJA ENERGÉTICO (Acciones críticas, estados activos y acento)
+                            orange: '#FF6B00',
+                            orangeHover: '#E05A00',
+                            orangeSoft: '#FFF0E5',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 12px 30px -6px rgba(15, 44, 89, 0.09)',
+                        'card': '0 6px 20px -4px rgba(15, 44, 89, 0.07)',
+                        'orange-cta': '0 10px 22px -5px rgba(255, 107, 0, 0.42)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F8F5F0;
+            color: #0F2C59;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(15, 44, 89, 0.25);
+            border-radius: 9999px;
+        }
+    </style>
+
+    <!-- CANAI: Firebase Authentication + Firestore (SDK compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script>
+      const CANAI_FIREBASE_CONFIG = {'apiKey': 'AIzaSyBupTFONHPkXikvDf0NWaSP8SP-ekD85k4', 'authDomain': 'canai-delivery.firebaseapp.com', 'projectId': 'canai-delivery', 'storageBucket': 'canai-delivery.firebasestorage.app', 'messagingSenderId': '773539450365', 'appId': '1:773539450365:web:8dc4f9c846390a97a09d94'};
+      if (!firebase.apps.length) firebase.initializeApp(CANAI_FIREBASE_CONFIG);
+      const canaiAuth = firebase.auth();
+      const canaiDb = firebase.firestore();
+      canaiAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.error);
+      async function canaiGetProfile(user) {
+        const snap = await canaiDb.collection('users').doc(user.uid).get();
+        if (!snap.exists) throw new Error('No existe tu perfil en Firestore. Solicita al administrador que lo registre.');
+        const profile = snap.data();
+        if (profile.active !== true) throw new Error('Tu cuenta está desactivada. Contacta al administrador de CANAI.');
+        return profile;
+      }
+    </script>
+
+    <meta name="theme-color" content="#0F2C59">
+    <link rel="manifest" href="./manifest-admin.webmanifest">
+    <link rel="icon" href="./canai-icon.svg" type="image/svg+xml">
+</head>
+<body class="antialiased selection:bg-canai-orange selection:text-white min-h-screen flex flex-col">
+
+    <!-- =====================================================================
+         BARRA SUPERIOR STICKY CANAI ADMIN CENTRAL (60% AZUL MARINO)
+         ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-canai-blue text-white border-b border-canai-blueLight/60 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[5.25rem] py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logotipo SVG Oficial CANAI + Insignia ADMIN CENTRAL -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-canai-orange text-white flex items-center justify-center shadow-orange-cta shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+                        <path d="M9.5 9.2h5v4.6h-5z"/>
+                        <path d="M9.5 11.4h5"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-display font-extrabold text-xl sm:text-2xl tracking-tight leading-none text-white">CANAI</span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-canai-orange text-white px-2.5 py-0.5 rounded-md">
+                            ADMIN CENTRAL
+                        </span>
+                    </div>
+                    <p id="headerSubtitleText" class="text-[11px] sm:text-xs text-canai-beigeDark font-medium mt-0.5">
+                        Propietario: Javier Sanchez • Santiago de los Caballeros, RD
+                    </p>
+                </div>
+            </div>
+
+            <!-- Estado de Red + Botón Sincronizar + Cerrar Sesión -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <div class="inline-flex items-center gap-2 bg-canai-blueDark border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold text-canai-beigeDark">
+                    <span class="w-2.5 h-2.5 rounded-full bg-canai-orange"></span>
+                    <span>Canal Maestro Activo</span>
+                </div>
+
+                <button
+                    id="headerForceSyncBtn"
+                    type="button"
+                    onclick="forceGlobalNetworkSync()"
+                    class="hidden bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-orange-cta transition-all"
+                >
+                    Sincronizar Red ⇄
+                </button>
+
+                <button
+                    id="headerLogoutBtn"
+                    type="button"
+                    onclick="logoutAdminSession()"
+                    class="hidden bg-canai-blueDark hover:bg-canai-blueLight border border-white/20 text-white font-display font-bold text-xs px-3.5 py-2 rounded-xl transition-all"
+                >
+                    Cerrar Sesión ⎋
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         1. PANTALLA DE ACCESO EXCLUSIVO DEL PROPIETARIO (SIN DEMO NI REGISTRO)
+         ===================================================================== -->
+    <section id="adminAuthScreen" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col justify-center space-y-6">
+        <!-- Banner Institucional -->
+        <div class="bg-canai-blue text-white rounded-3xl p-6 sm:p-8 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-2 max-w-2xl">
+                <span class="inline-flex items-center gap-2 bg-canai-blueDark border border-white/15 px-3 py-1 rounded-full text-xs font-semibold text-canai-beigeDark">
+                    <span class="w-2 h-2 rounded-full bg-canai-orange"></span>
+                    <span>Gobernanza Central • Santiago de los Caballeros, RD</span>
+                </span>
+                <h1 class="font-display font-extrabold text-2xl sm:text-4xl leading-tight">
+                    Control Maestro <span class="text-canai-orange">CANAI</span>
+                </h1>
+                <p class="text-sm text-canai-beigeDark/95 leading-relaxed">
+                    Acceso restringido exclusivamente al Propietario y Administrador de CANAI (<strong>Javier Sanchez</strong>). Desde este centro se gestionan empresas aliadas, flota de mensajeros, pedidos, retornos gratis y parámetros globales.
+                </p>
+            </div>
+
+            <div class="bg-canai-blueDark border border-white/15 rounded-2xl p-4 text-xs space-y-1.5 shrink-0">
+                <p class="font-display font-extrabold text-sm text-canai-orange">Autoridad Exclusiva</p>
+                <p class="text-canai-beigeDark">• Alta y baja de empresas aliadas</p>
+                <p class="text-canai-beigeDark">• Alta y baja de mensajeros oficiales</p>
+                <p class="text-canai-beigeDark">• Propagación en vivo a toda la red</p>
+            </div>
+        </div>
+
+        <!-- Alerta de Validación de Acceso -->
+        <div id="adminAuthAlert" class="hidden bg-canai-blueDark text-white border-2 border-canai-orange rounded-2xl p-4 flex items-start justify-between gap-4 shadow-card">
+            <div class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-lg bg-canai-orange text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">!</span>
+                <div>
+                    <p id="adminAuthAlertTitle" class="font-display font-extrabold text-sm text-canai-orange">Credenciales Inválidas</p>
+                    <p id="adminAuthAlertText" class="text-xs sm:text-sm text-canai-beigeDark mt-0.5"></p>
+                </div>
+            </div>
+            <button type="button" onclick="hideAdminAuthAlert()" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg shrink-0">
+                Cerrar
+            </button>
+        </div>
+
+        <!-- Formulario Privado de Autenticación -->
+        <div class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-6 sm:p-8 shadow-soft max-w-xl w-full mx-auto space-y-5">
+            <div class="flex items-start gap-3.5 border-b border-canai-beigeDark pb-4">
+                <div class="w-11 h-11 rounded-2xl bg-canai-blue text-canai-orange flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Autenticación del Propietario</span>
+                    <h2 class="font-display font-extrabold text-xl text-canai-blue">Ingreso de Administrador</h2>
+                    <p class="text-xs text-canai-blue/75 mt-0.5">
+                        Acceso restringido exclusivamente al Propietario y Administrador de CANAI (Javier Sanchez).
+                    </p>
+                </div>
+            </div>
+
+            <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div><label for="adminMasterCodeInput" class="block text-xs font-extrabold uppercase text-canai-blue mb-1.5">Correo electrónico *</label><input type="email" id="adminMasterCodeInput" required autocomplete="username" placeholder="tu-correo@ejemplo.com" class="w-full bg-canai-beige border border-canai-beigeDark rounded-2xl px-4 py-3 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange"></div>
+                <div><label for="adminPersonalPinInput" class="block text-xs font-extrabold uppercase text-canai-blue mb-1.5">Contraseña de Firebase *</label><input type="password" id="adminPersonalPinInput" required autocomplete="current-password" placeholder="Tu contraseña" class="w-full bg-canai-beige border border-canai-beigeDark rounded-2xl px-4 py-3 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange"></div>
+                <button type="submit" class="w-full bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold py-3.5 px-6 rounded-2xl">Ingresar al panel administrador →</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         2. PANEL MAESTRO DE ADMINISTRACIÓN (5 PESTAÑAS DE GESTIÓN INTEGRAL)
+         ===================================================================== -->
+    <main id="adminDashboardScreen" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
+
+        <!-- Banner Maestro del Propietario -->
+        <section class="bg-canai-blue text-white rounded-3xl p-6 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="bg-canai-orange text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full">
+                        Propietario Autenticado
+                    </span>
+                    <span id="dashCityBadge" class="text-xs font-semibold bg-canai-blueDark border border-white/15 px-3 py-1 rounded-full text-canai-beigeDark">
+                        Santiago de los Caballeros, RD
+                    </span>
+                </div>
+                <h2 id="dashOwnerHeading" class="font-display font-extrabold text-2xl sm:text-3xl text-white">
+                    Javier Sanchez — Dirección General CANAI
+                </h2>
+                <p id="dashGlobalSubinfo" class="text-xs sm:text-sm text-canai-beigeDark">
+                    WhatsApp Oficial en Apps: 829-370-4239 • Política Activa: Retorno GRATIS RD$ 0
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button
+                    type="button"
+                    onclick="openCompanyModal(null)"
+                    class="bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-xs px-4 py-3 rounded-2xl shadow-orange-cta transition-all"
+                >
+                    + Nueva Empresa
+                </button>
+                <button
+                    type="button"
+                    onclick="openCourierModal(null)"
+                    class="bg-canai-blueDark hover:bg-canai-blueLight border border-white/20 text-white font-display font-extrabold text-xs px-4 py-3 rounded-2xl transition-all"
+                >
+                    + Nuevo Mensajero
+                </button>
+            </div>
+        </section>
+
+        <!-- Barra de Navegación de las 5 Pestañas Maestras -->
+        <nav aria-label="Secciones de Administración CANAI" class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-2xl p-2 shadow-card">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2">
+                <button type="button" data-admin-tab="resumen" onclick="switchAdminTab('resumen')" class="admin-nav-tab py-3 px-3 rounded-xl font-display font-extrabold text-xs sm:text-sm transition-all text-center">
+                    Resumen y Red en Vivo
+                </button>
+                <button type="button" data-admin-tab="empresas" onclick="switchAdminTab('empresas')" class="admin-nav-tab py-3 px-3 rounded-xl font-display font-extrabold text-xs sm:text-sm transition-all text-center">
+                    Empresas Aliadas
+                </button>
+                <button type="button" data-admin-tab="mensajeros" onclick="switchAdminTab('mensajeros')" class="admin-nav-tab py-3 px-3 rounded-xl font-display font-extrabold text-xs sm:text-sm transition-all text-center">
+                    Flota de Mensajeros
+                </button>
+                <button type="button" data-admin-tab="pedidos" onclick="switchAdminTab('pedidos')" class="admin-nav-tab py-3 px-3 rounded-xl font-display font-extrabold text-xs sm:text-sm transition-all text-center">
+                    Control de Pedidos y Retornos
+                </button>
+                <button type="button" data-admin-tab="configuracion" onclick="switchAdminTab('configuracion')" class="admin-nav-tab py-3 px-3 rounded-xl font-display font-extrabold text-xs sm:text-sm transition-all text-center col-span-2 md:col-span-1">
+                    Configuración Maestra y Seguridad
+                </button>
+            </div>
+        </nav>
+
+        <!-- =================================================================
+             PESTAÑA 1: RESUMEN Y RED EN VIVO
+             ================================================================= -->
+        <section id="panelTabResumen" class="admin-tab-panel space-y-6">
+            <!-- 6 KPIs en Tiempo Real -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+                <div class="bg-canai-blue text-white rounded-2xl p-4 shadow-card">
+                    <p class="text-[11px] font-bold uppercase text-canai-beigeDark">Empresas Activas</p>
+                    <p id="kpiCompaniesActive" class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">0</p>
+                </div>
+                <div class="bg-canai-blue text-white rounded-2xl p-4 shadow-card">
+                    <p class="text-[11px] font-bold uppercase text-canai-beigeDark">Mensajeros Activos</p>
+                    <p id="kpiCouriersActive" class="font-display font-extrabold text-2xl sm:text-3xl text-canai-orange mt-1">0</p>
+                </div>
+                <div class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-2xl p-4 shadow-card">
+                    <p class="text-[11px] font-bold uppercase text-canai-blue/75">Envíos Totales</p>
+                    <p id="kpiOrdersTotal" class="font-display font-extrabold text-2xl sm:text-3xl text-canai-blue mt-1">0</p>
+                </div>
+                <div class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-2xl p-4 shadow-card">
+                    <p class="text-[11px] font-bold uppercase text-canai-blue/75">Entregados</p>
+                    <p id="kpiOrdersDelivered" class="font-display font-extrabold text-2xl sm:text-3xl text-canai-blue mt-1">0</p>
+                </div>
+                <div class="bg-canai-beigeCard border-2 border-canai-orange rounded-2xl p-4 shadow-card">
+                    <p class="text-[11px] font-bold uppercase text-canai-orange">Retornos Gratis (RD$ 0)</p>
+                    <p id="kpiOrdersReturns" class="font-display font-extrabold text-2xl sm:text-3xl text-canai-blue mt-1">0</p>
+                </div>
+                <div class="bg-canai-blueDark text-white rounded-2xl p-4 shadow-card">
+                    <p class="text-[11px] font-bold uppercase text-canai-beigeDark">Volumen Cobrado</p>
+                    <p id="kpiCollectedVolume" class="font-display font-extrabold text-lg sm:text-xl text-canai-orange mt-2">RD$ 0</p>
+                </div>
+            </div>
+
+            <!-- Estado de Conexión en Vivo con las Otras Apps + Sincronización Global -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-5 bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-6 shadow-card space-y-4">
+                    <div class="border-b border-canai-beigeDark pb-3">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Topología de Ecosistema</span>
+                        <h3 class="font-display font-extrabold text-xl text-canai-blue">Estado de Conexión en Vivo</h3>
+                    </div>
+
+                    <div class="space-y-3 text-xs">
+                        <div class="bg-canai-beige border border-canai-beigeDark rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                            <div>
+                                <p class="font-display font-extrabold text-sm text-canai-blue">Canai empresas.html</p>
+                                <p class="text-canai-blue/75 mt-0.5">Llaves: canai_admin_companies • canai_companies_registry</p>
+                            </div>
+                            <span class="bg-canai-blue text-white font-extrabold px-2.5 py-1 rounded-full shrink-0">Sincronizada</span>
+                        </div>
+
+                        <div class="bg-canai-beige border border-canai-beigeDark rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                            <div>
+                                <p class="font-display font-extrabold text-sm text-canai-blue">Canai mensajeros.html</p>
+                                <p class="text-canai-blue/75 mt-0.5">Llaves: canai_admin_couriers • canai_couriers_list</p>
+                            </div>
+                            <span class="bg-canai-blue text-white font-extrabold px-2.5 py-1 rounded-full shrink-0">Sincronizada</span>
+                        </div>
+
+                        <div class="bg-canai-beige border border-canai-beigeDark rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                            <div>
+                                <p class="font-display font-extrabold text-sm text-canai-blue">Bus de Pedidos y Mensajes</p>
+                                <p class="text-canai-blue/75 mt-0.5">BroadcastChannel('canai_network_channel')</p>
+                            </div>
+                            <span id="lastSyncTimestampBadge" class="bg-canai-orange text-white font-extrabold px-2.5 py-1 rounded-full shrink-0">Activo</span>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        onclick="forceGlobalNetworkSync()"
+                        class="w-full bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-sm py-3.5 px-5 rounded-2xl shadow-orange-cta transition-all"
+                    >
+                        Forzar Sincronización Global
+                    </button>
+                </div>
+
+                <!-- Actividad Reciente de Pedidos y Accesos Rápidos -->
+                <div class="lg:col-span-7 bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-6 shadow-card space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-canai-beigeDark pb-3">
+                        <div>
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Monitor Operativo</span>
+                            <h3 class="font-display font-extrabold text-xl text-canai-blue">Actividad Reciente de Pedidos</h3>
+                        </div>
+                        <button type="button" onclick="switchAdminTab('pedidos')" class="text-xs font-extrabold text-canai-orange underline">
+                            Ir a Control de Pedidos →
+                        </button>
+                    </div>
+
+                    <div id="recentActivityOrdersList" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             PESTAÑA 2: EMPRESAS ALIADAS (CRUD COMPLETO)
+             ================================================================= -->
+        <section id="panelTabEmpresas" class="admin-tab-panel hidden space-y-5">
+            <div class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-5 sm:p-6 shadow-card space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-canai-beigeDark pb-4">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Directorio Comercial Autorizado</span>
+                        <h3 class="font-display font-extrabold text-xl text-canai-blue">Empresas Aliadas</h3>
+                        <p class="text-xs text-canai-blue/75 mt-0.5">
+                            Toda empresa agregada, editada o suspendida aquí se refleja al instante en <strong>canai_empresas.html</strong>.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="openCompanyModal(null)"
+                        class="bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-xs sm:text-sm px-5 py-3 rounded-2xl shadow-orange-cta transition-all shrink-0"
+                    >
+                        + Agregar Nueva Empresa
+                    </button>
+                </div>
+
+                <!-- Buscador de Empresas -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <input
+                        type="search"
+                        id="adminCompaniesSearch"
+                        oninput="renderAdminCompaniesTable()"
+                        placeholder="Buscar empresa por nombre, teléfono (+1 RD) o sector..."
+                        class="w-full sm:max-w-md bg-canai-beige border border-canai-beigeDark rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-canai-blue focus:outline-none focus:border-canai-orange"
+                    >
+                    <span id="adminCompaniesCounter" class="text-xs font-extrabold bg-canai-blue text-white px-3.5 py-1.5 rounded-full self-start sm:self-auto">
+                        0 empresas
+                    </span>
+                </div>
+
+                <!-- Tabla Responsiva / Tarjetas en Móvil -->
+                <div class="overflow-x-auto custom-scroll">
+                    <table class="w-full text-left border-collapse min-w-[780px]">
+                        <thead>
+                            <tr class="bg-canai-blue text-white text-[11px] uppercase tracking-wider">
+                                <th class="py-3.5 px-4 rounded-tl-2xl">Empresa / Sector</th>
+                                <th class="py-3.5 px-4">Encargado</th>
+                                <th class="py-3.5 px-4">Teléfono (+1 RD)</th>
+                                <th class="py-3.5 px-4">Dirección en Santiago</th>
+                                <th class="py-3.5 px-4">PIN / Clave</th>
+                                <th class="py-3.5 px-4">Estado</th>
+                                <th class="py-3.5 px-4 rounded-tr-2xl text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminCompaniesTableBody" class="divide-y divide-canai-beigeDark text-xs"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             PESTAÑA 3: FLOTA DE MENSAJEROS (CRUD COMPLETO)
+             ================================================================= -->
+        <section id="panelTabMensajeros" class="admin-tab-panel hidden space-y-5">
+            <div class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-5 sm:p-6 shadow-card space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-canai-beigeDark pb-4">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Repartidores Oficiales</span>
+                        <h3 class="font-display font-extrabold text-xl text-canai-blue">Flota de Mensajeros</h3>
+                        <p class="text-xs text-canai-blue/75 mt-0.5">
+                            Solo los mensajeros registrados aquí pueden iniciar turno en <strong>canai_mensajeros.html</strong>.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="openCourierModal(null)"
+                        class="bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-xs sm:text-sm px-5 py-3 rounded-2xl shadow-orange-cta transition-all shrink-0"
+                    >
+                        + Agregar Nuevo Mensajero
+                    </button>
+                </div>
+
+                <!-- Buscador de Mensajeros -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <input
+                        type="search"
+                        id="adminCouriersSearch"
+                        oninput="renderAdminCouriersTable()"
+                        placeholder="Buscar mensajero por nombre, código (CN-M01) o teléfono..."
+                        class="w-full sm:max-w-md bg-canai-beige border border-canai-beigeDark rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-canai-blue focus:outline-none focus:border-canai-orange"
+                    >
+                    <span id="adminCouriersCounter" class="text-xs font-extrabold bg-canai-blue text-white px-3.5 py-1.5 rounded-full self-start sm:self-auto">
+                        0 mensajeros
+                    </span>
+                </div>
+
+                <!-- Tabla Responsiva de Mensajeros -->
+                <div class="overflow-x-auto custom-scroll">
+                    <table class="w-full text-left border-collapse min-w-[820px]">
+                        <thead>
+                            <tr class="bg-canai-blue text-white text-[11px] uppercase tracking-wider">
+                                <th class="py-3.5 px-4 rounded-tl-2xl">Código</th>
+                                <th class="py-3.5 px-4">Nombre Completo</th>
+                                <th class="py-3.5 px-4">Teléfono</th>
+                                <th class="py-3.5 px-4">Vehículo / Placa</th>
+                                <th class="py-3.5 px-4">Zona en Santiago</th>
+                                <th class="py-3.5 px-4">PIN</th>
+                                <th class="py-3.5 px-4">Estado</th>
+                                <th class="py-3.5 px-4 rounded-tr-2xl text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminCouriersTableBody" class="divide-y divide-canai-beigeDark text-xs"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             PESTAÑA 4: CONTROL DE PEDIDOS Y RETORNOS (CRUD COMPLETO)
+             ================================================================= -->
+        <section id="panelTabPedidos" class="admin-tab-panel hidden space-y-5">
+            <div class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-5 sm:p-6 shadow-card space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-canai-beigeDark pb-4">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Supervisión Total de Envíos</span>
+                        <h3 class="font-display font-extrabold text-xl text-canai-blue">Control de Pedidos y Retornos</h3>
+                        <p class="text-xs text-canai-blue/75 mt-0.5">
+                            Crea pedidos manuales, reasigna mensajeros, activa <strong>Retorno Gratis (RD$ 0)</strong> o edita cobros en tiempo real.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="openOrderModal(null)"
+                        class="bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-xs sm:text-sm px-5 py-3 rounded-2xl shadow-orange-cta transition-all shrink-0"
+                    >
+                        + Crear Pedido Manual
+                    </button>
+                </div>
+
+                <!-- Filtros por Estado + Buscador -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+                    <div class="lg:col-span-5">
+                        <input
+                            type="search"
+                            id="adminOrdersSearch"
+                            oninput="renderAdminOrdersList()"
+                            placeholder="Buscar por #ID, empresa, cliente o mensajero..."
+                            class="w-full bg-canai-beige border border-canai-beigeDark rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-canai-blue focus:outline-none focus:border-canai-orange"
+                        >
+                    </div>
+                    <div class="lg:col-span-7 flex items-center gap-2 overflow-x-auto pb-1">
+                        <button type="button" data-admin-order-filter="todos" onclick="setAdminOrderFilter('todos')" class="admin-order-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all">
+                            Todos
+                        </button>
+                        <button type="button" data-admin-order-filter="pendiente" onclick="setAdminOrderFilter('pendiente')" class="admin-order-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all">
+                            Pendiente
+                        </button>
+                        <button type="button" data-admin-order-filter="en_camino" onclick="setAdminOrderFilter('en_camino')" class="admin-order-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all">
+                            En Camino
+                        </button>
+                        <button type="button" data-admin-order-filter="entregado" onclick="setAdminOrderFilter('entregado')" class="admin-order-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all">
+                            Entregado
+                        </button>
+                        <button type="button" data-admin-order-filter="retorno_gratis" onclick="setAdminOrderFilter('retorno_gratis')" class="admin-order-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all">
+                            Retorno Gratis
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Listado de Pedidos -->
+                <div id="adminOrdersGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             PESTAÑA 5: CONFIGURACIÓN MAESTRA Y SEGURIDAD
+             ================================================================= -->
+        <section id="panelTabConfiguracion" class="admin-tab-panel hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Formulario Parámetros Globales de la Red CANAI (7 cols) -->
+                <div class="lg:col-span-7 bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-6 shadow-card space-y-5">
+                    <div class="border-b border-canai-beigeDark pb-3.5">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Propagación Global</span>
+                        <h3 class="font-display font-extrabold text-xl text-canai-blue">Configuración Global de la Red</h3>
+                        <p class="text-xs text-canai-blue/75 mt-0.5">
+                            Guarda los parámetros oficiales en <strong>canai_global_config</strong> y sincroniza con Empresas y Mensajeros.
+                        </p>
+                    </div>
+
+                    <form onsubmit="saveGlobalNetworkConfig(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label for="cfgBrandName" class="block text-xs font-bold text-canai-blue mb-1">Nombre de Marca *</label>
+                                <input type="text" id="cfgBrandName" required class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2.5 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange">
+                            </div>
+                            <div>
+                                <label for="cfgAdminName" class="block text-xs font-bold text-canai-blue mb-1">Nombre del Administrador *</label>
+                                <input type="text" id="cfgAdminName" required class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2.5 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label for="cfgAdminWhatsapp" class="block text-xs font-bold text-canai-blue mb-1">WhatsApp Oficial del Administrador *</label>
+                                <input type="tel" id="cfgAdminWhatsapp" required placeholder="829-370-4239" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2.5 text-sm font-mono font-extrabold text-canai-blue focus:outline-none focus:border-canai-orange">
+                            </div>
+                            <div>
+                                <label for="cfgOperationCity" class="block text-xs font-bold text-canai-blue mb-1">Ciudad de Operación *</label>
+                                <input type="text" id="cfgOperationCity" required class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2.5 text-sm text-canai-blue focus:outline-none focus:border-canai-orange">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label for="cfgBaseRateRd" class="block text-xs font-bold text-canai-blue mb-1">Tarifa Base Sugerida (RD$) *</label>
+                                <input type="number" id="cfgBaseRateRd" min="0" step="1" required class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-canai-blue focus:outline-none focus:border-canai-orange">
+                            </div>
+                            <div>
+                                <label for="cfgBrandSlogan" class="block text-xs font-bold text-canai-blue mb-1">Lema Institucional *</label>
+                                <input type="text" id="cfgBrandSlogan" required class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2.5 text-sm text-canai-blue focus:outline-none focus:border-canai-orange">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="cfgReturnPolicyText" class="block text-xs font-bold text-canai-blue mb-1">Mensaje Oficial Garantía Retorno Gratis *</label>
+                            <textarea id="cfgReturnPolicyText" rows="2" required class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-canai-blue focus:outline-none focus:border-canai-orange"></textarea>
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="w-full bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-sm py-3.5 px-6 rounded-2xl shadow-orange-cta transition-all"
+                        >
+                            Guardar Cambios y Publicar Sincronización
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Columna Derecha (5 cols): Seguridad del Propietario + Respaldo JSON -->
+                <div class="lg:col-span-5 space-y-6">
+                    <!-- Cambio de Código Maestro y PIN Personal -->
+                    <div class="bg-canai-beigeCard border-2 border-canai-blue/25 rounded-3xl p-6 shadow-card space-y-4">
+                        <div class="border-b border-canai-beigeDark pb-3">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Credenciales del Propietario</span>
+                            <h4 class="font-display font-extrabold text-lg text-canai-blue">Código Maestro y PIN Personal</h4>
+                        </div>
+
+                        <form onsubmit="updateAdminCredentials(event)" class="space-y-3.5">
+                            <div>
+                                <label for="secNewMasterCode" class="block text-xs font-bold text-canai-blue mb-1">Nuevo Código Maestro *</label>
+                                <input type="text" id="secNewMasterCode" required minlength="4" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2.5 text-sm font-mono font-extrabold text-canai-blue focus:outline-none focus:border-canai-orange">
+                            </div>
+                            <div>
+                                <label for="secNewPersonalPin" class="block text-xs font-bold text-canai-blue mb-1">Nuevo PIN Personal *</label>
+                                <input type="text" id="secNewPersonalPin" required minlength="4" inputmode="numeric" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2.5 text-sm font-mono font-extrabold text-canai-blue focus:outline-none focus:border-canai-orange">
+                            </div>
+                            <button type="submit" class="w-full bg-canai-blue hover:bg-canai-blueLight text-white font-display font-extrabold text-xs sm:text-sm py-3 px-4 rounded-xl transition-colors">
+                                Actualizar Credenciales de Administrador
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Respaldo y Restauración JSON de toda la Red CANAI -->
+                    <div class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl p-6 shadow-card space-y-4">
+                        <div class="border-b border-canai-beigeDark pb-3">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-canai-orange">Copia de Seguridad</span>
+                            <h4 class="font-display font-extrabold text-lg text-canai-blue">Respaldo y Restauración JSON</h4>
+                            <p class="text-xs text-canai-blue/75 mt-0.5">
+                                Exporta o restaura empresas, mensajeros, pedidos, mensajes y configuración global.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button
+                                type="button"
+                                onclick="exportFullNetworkJson()"
+                                class="bg-canai-blue hover:bg-canai-blueLight text-white font-display font-extrabold text-xs py-3 px-4 rounded-xl transition-colors"
+                            >
+                                Exportar JSON Completo ↓
+                            </button>
+                            <label class="bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-xs py-3 px-4 rounded-xl text-center cursor-pointer shadow-orange-cta transition-all">
+                                <span>Importar JSON ↑</span>
+                                <input type="file" id="importJsonFileInput" accept=".json,application/json" onchange="handleImportNetworkJson(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         MODAL CRUD EMPRESA ALIADA (CREAR / EDITAR)
+         ===================================================================== -->
+    <div id="companyCrudModal" class="hidden fixed inset-0 z-50 bg-canai-blueDark/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 my-auto">
+            <div class="flex items-center justify-between border-b border-canai-beigeDark pb-3">
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-canai-orange">Gestión de Comercio</span>
+                    <h3 id="companyModalTitle" class="font-display font-extrabold text-xl text-canai-blue">Agregar Nueva Empresa</h3>
+                </div>
+                <button type="button" onclick="closeCompanyModal()" class="text-xs font-bold bg-canai-beige hover:bg-canai-beigeDark text-canai-blue px-3 py-1.5 rounded-xl">
+                    Cerrar ✕
+                </button>
+            </div>
+
+            <form onsubmit="saveCompanyRecord(event)" class="space-y-3.5">
+                <input type="hidden" id="editCompanyId">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="mdlCompName" class="block text-xs font-bold text-canai-blue mb-1">Nombre Comercial *</label>
+                        <input type="text" id="mdlCompName" required placeholder="Ej. Repostería Dulce Sol" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange">
+                    </div>
+                    <div>
+                        <label for="mdlCompSector" class="block text-xs font-bold text-canai-blue mb-1">Sector / RNC *</label>
+                        <input type="text" id="mdlCompSector" required placeholder="Ej. Repostería & Postres" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm text-canai-blue focus:outline-none focus:border-canai-orange">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="mdlCompOwner" class="block text-xs font-bold text-canai-blue mb-1">Persona Encargada *</label>
+                        <input type="text" id="mdlCompOwner" required placeholder="Ej. Ana Patricia Gómez" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm text-canai-blue focus:outline-none focus:border-canai-orange">
+                    </div>
+                    <div>
+                        <label for="mdlCompPhone" class="block text-xs font-bold text-canai-blue mb-1">Teléfono (+1 809 / 829 / 849) *</label>
+                        <input type="tel" id="mdlCompPhone" required placeholder="809-555-1024" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="mdlCompAddress" class="block text-xs font-bold text-canai-blue mb-1">Dirección de Recogida en Santiago *</label>
+                    <input type="text" id="mdlCompAddress" required placeholder="Av. Juan Pablo Duarte #88, Santiago" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm text-canai-blue focus:outline-none focus:border-canai-orange">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="mdlCompPin" class="block text-xs font-bold text-canai-blue mb-1">PIN / Clave de Acceso *</label>
+                        <input type="text" id="mdlCompPin" required minlength="4" maxlength="24" placeholder="Ej. 1234" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm font-mono font-extrabold text-canai-blue focus:outline-none focus:border-canai-orange">
+                    </div>
+                    <div>
+                        <label for="mdlCompActive" class="block text-xs font-bold text-canai-blue mb-1">Estado de Cuenta *</label>
+                        <select id="mdlCompActive" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange">
+                            <option value="true">Habilitada (Activa)</option>
+                            <option value="false">Suspendida</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeCompanyModal()" class="bg-canai-beige hover:bg-canai-beigeDark text-canai-blue font-bold text-xs px-4 py-2.5 rounded-xl">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-orange-cta">
+                        Guardar Empresa
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL CRUD MENSAJERO DE FLOTA (CREAR / EDITAR)
+         ===================================================================== -->
+    <div id="courierCrudModal" class="hidden fixed inset-0 z-50 bg-canai-blueDark/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 my-auto">
+            <div class="flex items-center justify-between border-b border-canai-beigeDark pb-3">
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-canai-orange">Gestión de Flota</span>
+                    <h3 id="courierModalTitle" class="font-display font-extrabold text-xl text-canai-blue">Agregar Nuevo Mensajero</h3>
+                </div>
+                <button type="button" onclick="closeCourierModal()" class="text-xs font-bold bg-canai-beige hover:bg-canai-beigeDark text-canai-blue px-3 py-1.5 rounded-xl">
+                    Cerrar ✕
+                </button>
+            </div>
+
+            <form onsubmit="saveCourierRecord(event)" class="space-y-3.5">
+                <input type="hidden" id="editCourierId">
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label for="mdlCourCode" class="block text-xs font-bold text-canai-blue mb-1">Código de Flota *</label>
+                        <input type="text" id="mdlCourCode" required placeholder="CN-M01" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm font-mono font-extrabold uppercase text-canai-blue focus:outline-none focus:border-canai-orange">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="mdlCourName" class="block text-xs font-bold text-canai-blue mb-1">Nombre Completo *</label>
+                        <input type="text" id="mdlCourName" required placeholder="Ej. Carlos Méndez" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="mdlCourPhone" class="block text-xs font-bold text-canai-blue mb-1">Teléfono (+1 809 / 829 / 849) *</label>
+                        <input type="tel" id="mdlCourPhone" required placeholder="809-555-9101" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange">
+                    </div>
+                    <div>
+                        <label for="mdlCourPin" class="block text-xs font-bold text-canai-blue mb-1">PIN de Acceso (4 díg.) *</label>
+                        <input type="text" id="mdlCourPin" required maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="5678" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm font-mono font-extrabold text-canai-blue focus:outline-none focus:border-canai-orange">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="mdlCourVehicle" class="block text-xs font-bold text-canai-blue mb-1">Vehículo *</label>
+                        <select id="mdlCourVehicle" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange">
+                            <option value="Motocicleta">Motocicleta</option>
+                            <option value="Scooter">Scooter</option>
+                            <option value="Carro Compacto">Carro Compacto</option>
+                            <option value="Camioneta / Van">Camioneta / Van</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="mdlCourPlate" class="block text-xs font-bold text-canai-blue mb-1">Placa *</label>
+                        <input type="text" id="mdlCourPlate" required placeholder="Ej. K214890" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm font-mono uppercase text-canai-blue focus:outline-none focus:border-canai-orange">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="mdlCourZone" class="block text-xs font-bold text-canai-blue mb-1">Zona en Santiago *</label>
+                        <input type="text" id="mdlCourZone" required placeholder="Ej. Los Jardines / Villa Olga" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm text-canai-blue focus:outline-none focus:border-canai-orange">
+                    </div>
+                    <div>
+                        <label for="mdlCourStatus" class="block text-xs font-bold text-canai-blue mb-1">Estado Operativo *</label>
+                        <select id="mdlCourStatus" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange">
+                            <option value="Disponible">Disponible</option>
+                            <option value="En Ruta">En Ruta</option>
+                            <option value="Inactivo">Suspendido / Inactivo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeCourierModal()" class="bg-canai-beige hover:bg-canai-beigeDark text-canai-blue font-bold text-xs px-4 py-2.5 rounded-xl">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-orange-cta">
+                        Guardar Mensajero
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL CRUD PEDIDO / ENVÍO (CREAR / EDITAR / REASIGNAR)
+         ===================================================================== -->
+    <div id="orderCrudModal" class="hidden fixed inset-0 z-50 bg-canai-blueDark/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-canai-beigeCard border-2 border-canai-beigeDark rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 my-auto">
+            <div class="flex items-center justify-between border-b border-canai-beigeDark pb-3">
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-canai-orange">Despacho Central</span>
+                    <h3 id="orderModalTitle" class="font-display font-extrabold text-xl text-canai-blue">Crear Pedido Manual</h3>
+                </div>
+                <button type="button" onclick="closeOrderModal()" class="text-xs font-bold bg-canai-beige hover:bg-canai-beigeDark text-canai-blue px-3 py-1.5 rounded-xl">
+                    Cerrar ✕
+                </button>
+            </div>
+
+            <form onsubmit="saveOrderRecord(event)" class="space-y-3.5">
+                <input type="hidden" id="editOrderId">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="mdlOrdCompany" class="block text-xs font-bold text-canai-blue mb-1">Empresa Remitente *</label>
+                        <select id="mdlOrdCompany" required class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange"></select>
+                    </div>
+                    <div>
+                        <label for="mdlOrdCourier" class="block text-xs font-bold text-canai-blue mb-1">Mensajero Asignado *</label>
+                        <select id="mdlOrdCourier" required class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange"></select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="mdlOrdCustomerName" class="block text-xs font-bold text-canai-blue mb-1">Cliente Destinatario *</label>
+                        <input type="text" id="mdlOrdCustomerName" required placeholder="Ej. Laura Jiménez" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm text-canai-blue focus:outline-none focus:border-canai-orange">
+                    </div>
+                    <div>
+                        <label for="mdlOrdCustomerPhone" class="block text-xs font-bold text-canai-blue mb-1">Teléfono Cliente (+1 RD) *</label>
+                        <input type="tel" id="mdlOrdCustomerPhone" required placeholder="809-555-4418" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="mdlOrdCoords" class="block text-xs font-bold text-canai-blue mb-1">Coordenadas GPS (Lat, Lng) *</label>
+                        <input type="text" id="mdlOrdCoords" required value="19.4517, -70.6970" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm font-mono text-canai-blue focus:outline-none focus:border-canai-orange">
+                    </div>
+                    <div>
+                        <label for="mdlOrdStatus" class="block text-xs font-bold text-canai-blue mb-1">Estado Operativo *</label>
+                        <select id="mdlOrdStatus" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange">
+                            <option value="enviada">Pendiente (Enviada)</option>
+                            <option value="aceptada">Aceptada / Recogida</option>
+                            <option value="en_ruta">En Camino al Cliente</option>
+                            <option value="entregada">Entregada</option>
+                            <option value="retorno_gratis">Retorno Gratis (RD$ 0)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="mdlOrdAddressRef" class="block text-xs font-bold text-canai-blue mb-1">Dirección y Referencia en Santiago *</label>
+                    <input type="text" id="mdlOrdAddressRef" required placeholder="Ej. Villa Olga, Calle 3 #22, Portón Blanco" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm text-canai-blue focus:outline-none focus:border-canai-orange">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-1">
+                        <label for="mdlOrdPayType" class="block text-xs font-bold text-canai-blue mb-1">Modalidad Cobro *</label>
+                        <select id="mdlOrdPayType" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3 py-2 text-sm font-bold text-canai-blue focus:outline-none focus:border-canai-orange">
+                            <option value="pagado">Pagado Previo</option>
+                            <option value="contraentrega">Contra Entrega</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="mdlOrdCodAmount" class="block text-xs font-bold text-canai-blue mb-1">Monto Cobro (RD$)</label>
+                        <input type="number" id="mdlOrdCodAmount" min="0" step="1" value="0" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm font-extrabold text-canai-blue focus:outline-none focus:border-canai-orange">
+                    </div>
+                    <div>
+                        <label for="mdlOrdPackage" class="block text-xs font-bold text-canai-blue mb-1">Detalle Paquete *</label>
+                        <input type="text" id="mdlOrdPackage" required placeholder="Caja sellada" class="w-full bg-canai-beige border border-canai-beigeDark rounded-xl px-3.5 py-2 text-sm text-canai-blue focus:outline-none focus:border-canai-orange">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeOrderModal()" class="bg-canai-beige hover:bg-canai-beigeDark text-canai-blue font-bold text-xs px-4 py-2.5 rounded-xl">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-orange-cta">
+                        Guardar Pedido
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL DE CONFIRMACIÓN DE ELIMINACIÓN (EMPRESA / MENSAJERO / PEDIDO)
+         ===================================================================== -->
+    <div id="confirmDeleteModal" class="hidden fixed inset-0 z-50 bg-canai-blueDark/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-canai-beigeCard border-2 border-canai-orange rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-start gap-3">
+                <span class="w-9 h-9 rounded-xl bg-canai-orange text-white font-extrabold flex items-center justify-center shrink-0">!</span>
+                <div>
+                    <h4 id="confirmDeleteTitle" class="font-display font-extrabold text-lg text-canai-blue">Confirmar Eliminación</h4>
+                    <p id="confirmDeleteMessage" class="text-xs sm:text-sm text-canai-blue/85 mt-1 leading-relaxed"></p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closeConfirmDeleteModal()" class="bg-canai-beige hover:bg-canai-beigeDark text-canai-blue font-bold text-xs px-4 py-2.5 rounded-xl">
+                    Cancelar
+                </button>
+                <button type="button" id="confirmDeleteActionBtn" class="bg-canai-orange hover:bg-canai-orangeHover text-white font-display font-extrabold text-xs px-5 py-2.5 rounded-xl shadow-orange-cta">
+                    Eliminar Definitivamente
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Flotante de Sincronización -->
+    <div id="adminToast" class="fixed bottom-5 right-5 z-50 bg-canai-blue text-white border-2 border-canai-orange px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-bold opacity-0 pointer-events-none transition-all duration-300 translate-y-4 max-w-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-canai-orange shrink-0"></span>
+        <span id="adminToastText">Sincronizado con toda la red CANAI</span>
+    </div>
+
+    <!-- =====================================================================
+         LÓGICA COMPLETA DE APP CANAI ADMINISTRADOR CENTRAL
+         ===================================================================== -->
+    <script>
+        // Llaves compartidas con canai_empresas.html y canai_mensajeros.html
+        const STORAGE_KEYS = {
+            adminCompanies: "canai_admin_companies",
+            companiesRegistry: "canai_companies_registry",
+            adminCouriers: "canai_admin_couriers",
+            couriersList: "canai_couriers_list",
+            sharedOrders: "canai_shared_orders",
+            sharedMessages: "canai_shared_messages",
+            globalConfig: "canai_global_config",
+            adminWhatsappLegacy: "canai_admin_whatsapp_number"
+        };
+
+        const SESSION_KEY = "canai_admin_session";
+        const NETWORK_CHANNEL_NAME = "canai_network_channel";
+        const networkChannel = typeof BroadcastChannel !== "undefined"
+            ? new BroadcastChannel(NETWORK_CHANNEL_NAME)
+            : null;
+
+        // Configuración Global por defecto (Propietario Javier Sanchez, Código Maestro 172026)
+        const DEFAULT_GLOBAL_CONFIG = {
+            brandName: "CANAI Delivery",
+            adminName: "Javier Sanchez",
+            adminWhatsapp: "829-370-4239",
+            adminWhatsappIntl: "18293704239",
+            operationCity: "Santiago de los Caballeros, RD",
+            baseRateRd: 200,
+            brandSlogan: "Logística Segura B2B de Última Milla en Santiago, RD",
+            returnPolicyText: "Retorno GRATIS al comercio remitente RD$ 0 si el cliente no recibe",
+        };
+
+        let globalConfig = { ...DEFAULT_GLOBAL_CONFIG };
+        let companies = [];
+        let couriers = [];
+        let orders = [];
+        let messages = [];
+
+        let currentAdminTab = "resumen";
+        let currentAdminOrderFilter = "todos";
+        const revealedCompanyPins = new Set();
+        const revealedCourierPins = new Set();
+
+        function extractDigits(value) {
+            return (value || "").replace(/\D/g, "");
+        }
+
+        // Normalización de esquemas compatibles entre Admin, Empresas y Mensajeros
+        function normalizeCompany(raw, index = 0) {
+            const isActive = raw.active !== undefined
+                ? Boolean(raw.active)
+                : (raw.status !== "Suspendida");
+
+            return {
+                id: raw.id || `emp-${Date.now()}-${index}`,
+                name: raw.name || raw.businessName || "Empresa Aliada",
+                sector: raw.sector || raw.rncSector || raw.category || "Comercio Local",
+                rncSector: raw.rncSector || raw.sector || "Comercio Local",
+                phone: raw.phone || "809-000-0000",
+                owner: raw.owner || raw.manager || raw.contactName || "Encargado",
+                manager: raw.manager || raw.owner || raw.contactName || "Encargado",
+                address: raw.address || "Santiago de los Caballeros, RD",
+                active: isActive,
+                status: isActive ? "Habilitada" : "Suspendida",
+                createdAt: raw.createdAt || "Hoy"
+            };
+        }
+
+        function normalizeCourier(raw, index = 0) {
+            const rawStatus = raw.status || "Disponible";
+            const isActive = raw.active !== undefined
+                ? Boolean(raw.active)
+                : (rawStatus !== "Inactivo" && rawStatus !== "Suspendido");
+
+            return {
+                id: raw.id || `msg-${Date.now()}-${index}`,
+                code: String(raw.code || `CN-M0${index + 1}`).toUpperCase(),
+                name: raw.name || "Mensajero CANAI",
+                phone: raw.phone || "809-000-0000",
+                vehicle: raw.vehicle || "Motocicleta",
+                plate: raw.plate || "N/A",
+                zone: raw.zone || "Santiago de los Caballeros, RD",
+                status: isActive ? (rawStatus === "Inactivo" ? "Disponible" : rawStatus) : "Inactivo",
+                accountStatus: isActive ? "Habilitado" : "Suspendido",
+                active: isActive
+            };
+        }
+
+        function loadNetworkDatabase() {
+            try {
+                // Configuración Global
+                const rawCfg = localStorage.getItem(STORAGE_KEYS.globalConfig);
+                if (rawCfg) {
+                    globalConfig = { ...DEFAULT_GLOBAL_CONFIG, ...JSON.parse(rawCfg) };
+                } else {
+                    globalConfig = { ...DEFAULT_GLOBAL_CONFIG };
+                    localStorage.setItem(STORAGE_KEYS.globalConfig, JSON.stringify(globalConfig));
+                }
+
+                // Empresas Aliadas (sin datos demo si el almacenamiento está vacío)
+                const rawComp = localStorage.getItem(STORAGE_KEYS.adminCompanies)
+                    || localStorage.getItem(STORAGE_KEYS.companiesRegistry);
+                const parsedComp = rawComp ? JSON.parse(rawComp) : [];
+                companies = Array.isArray(parsedComp) ? parsedComp.map(normalizeCompany) : [];
+
+                // Flota de Mensajeros
+                const rawCour = localStorage.getItem(STORAGE_KEYS.adminCouriers)
+                    || localStorage.getItem(STORAGE_KEYS.couriersList);
+                const parsedCour = rawCour ? JSON.parse(rawCour) : [];
+                couriers = Array.isArray(parsedCour) ? parsedCour.map(normalizeCourier) : [];
+
+                // Pedidos Compartidos
+                const rawOrders = localStorage.getItem(STORAGE_KEYS.sharedOrders);
+                const parsedOrders = rawOrders ? JSON.parse(rawOrders) : [];
+                orders = Array.isArray(parsedOrders) ? parsedOrders : [];
+
+                // Mensajes Compartidos
+                const rawMessages = localStorage.getItem(STORAGE_KEYS.sharedMessages);
+                const parsedMessages = rawMessages ? JSON.parse(rawMessages) : [];
+                messages = Array.isArray(parsedMessages) ? parsedMessages : [];
+            } catch (err) {
+                console.error("Error cargando base local de CANAI Admin:", err);
+                globalConfig = { ...DEFAULT_GLOBAL_CONFIG };
+                companies = [];
+                couriers = [];
+                orders = [];
+                messages = [];
+            }
+        }
+
+        // CANAI CLOUD: sincronización real del panel administrador con Firestore.
+        // El administrador es el único rol autorizado para administrar estas colecciones.
+        let adminCloudUnsubs = [];
+        let adminCloudReady = false;
+        let adminCloudSnapshotCount = 0;
+        const adminCloudKnownIds = { companies: new Set(), couriers: new Set(), orders: new Set() };
+        const adminCloudCollections = ["companies", "couriers", "orders"];
+
+        function stopAdminFirestoreSync() {
+            adminCloudUnsubs.forEach(unsub => { try { unsub(); } catch (_) {} });
+            adminCloudUnsubs = [];
+            adminCloudReady = false;
+            adminCloudSnapshotCount = 0;
+            Object.values(adminCloudKnownIds).forEach(set => set.clear());
+        }
+
+        function saveAdminCloudSnapshot(collectionName, snapshot) {
+            const rows = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+            adminCloudKnownIds[collectionName] = new Set(rows.map(row => String(row.id)));
+            if (collectionName === "companies") {
+                companies = rows.map(normalizeCompany);
+                localStorage.setItem(STORAGE_KEYS.adminCompanies, JSON.stringify(companies));
+                localStorage.setItem(STORAGE_KEYS.companiesRegistry, JSON.stringify(companies));
+            } else if (collectionName === "couriers") {
+                couriers = rows.map(normalizeCourier);
+                localStorage.setItem(STORAGE_KEYS.adminCouriers, JSON.stringify(couriers));
+                localStorage.setItem(STORAGE_KEYS.couriersList, JSON.stringify(couriers));
+            } else if (collectionName === "orders") {
+                orders = rows;
+                localStorage.setItem(STORAGE_KEYS.sharedOrders, JSON.stringify(orders));
+            }
+        }
+
+        function startAdminFirestoreSync() {
+            stopAdminFirestoreSync();
+            const targets = ["companies", "couriers", "orders", "messages"];
+            targets.forEach(collectionName => {
+                const unsub = canaiDb.collection(collectionName).onSnapshot(snapshot => {
+                    if (collectionName === "messages") {
+                        messages = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+                        localStorage.setItem(STORAGE_KEYS.sharedMessages, JSON.stringify(messages));
+                    } else {
+                        saveAdminCloudSnapshot(collectionName, snapshot);
+                    }
+                    adminCloudSnapshotCount++;
+                    if (!adminCloudReady && adminCloudSnapshotCount >= targets.length) {
+                        adminCloudReady = true;
+                        showAdminToast("Conexión en tiempo real con Firestore establecida");
+                    }
+                    if (isAdminAuthenticated()) renderAllAdminSections();
+                }, error => {
+                    console.error(`Firestore ${collectionName}:`, error);
+                    showAdminToast(`No se pudo leer ${collectionName}: revisa las reglas de Firestore`);
+                });
+                adminCloudUnsubs.push(unsub);
+            });
+        }
+
+        async function writeAdminCollection(collectionName, rows) {
+            const collection = canaiDb.collection(collectionName);
+            const currentIds = new Set(rows.map(row => String(row.id)));
+            const previousIds = adminCloudKnownIds[collectionName] || new Set();
+            const batch = canaiDb.batch();
+            let operations = 0;
+            rows.forEach(row => {
+                if (row.id === undefined || row.id === null || String(row.id).trim() === "") return;
+                const ref = collection.doc(String(row.id));
+                const data = { ...row, id: String(row.id), updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+                batch.set(ref, data, { merge: true });
+                operations++;
+            });
+            previousIds.forEach(id => {
+                if (!currentIds.has(id)) {
+                    batch.delete(collection.doc(id));
+                    operations++;
+                }
+            });
+            if (operations) await batch.commit();
+            adminCloudKnownIds[collectionName] = currentIds;
+        }
+
+        async function persistAdminCloudData() {
+            if (!adminCloudReady || !canaiAuth.currentUser) {
+                console.warn("CANAI Firestore todavía está cargando; no se enviaron cambios a la nube.");
+                return;
+            }
+            // Cada entidad se escribe como documento independiente, nunca como una matriz completa.
+            await writeAdminCollection("companies", companies);
+            await writeAdminCollection("couriers", couriers);
+            await writeAdminCollection("orders", orders);
+            await canaiDb.collection("settings").doc("global").set({
+                ...globalConfig,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedByUid: canaiAuth.currentUser.uid
+            }, { merge: true });
+        }
+
+        function persistAndSyncAll(toastMessage = null) {
+            try {
+                const digitsWa = extractDigits(globalConfig.adminWhatsapp);
+                globalConfig.adminWhatsappIntl = digitsWa.length === 10 ? "1" + digitsWa : digitsWa;
+
+                // Sincronizar simultáneamente en todas las llaves compartidas
+                localStorage.setItem(STORAGE_KEYS.adminCompanies, JSON.stringify(companies));
+                localStorage.setItem(STORAGE_KEYS.companiesRegistry, JSON.stringify(companies));
+
+                localStorage.setItem(STORAGE_KEYS.adminCouriers, JSON.stringify(couriers));
+                localStorage.setItem(STORAGE_KEYS.couriersList, JSON.stringify(couriers));
+
+                localStorage.setItem(STORAGE_KEYS.sharedOrders, JSON.stringify(orders));
+                localStorage.setItem(STORAGE_KEYS.sharedMessages, JSON.stringify(messages));
+                localStorage.setItem(STORAGE_KEYS.globalConfig, JSON.stringify(globalConfig));
+                localStorage.setItem(STORAGE_KEYS.adminWhatsappLegacy, globalConfig.adminWhatsapp);
+                persistAdminCloudData().catch(err => {
+                    console.error("Error guardando datos CANAI en Firestore:", err);
+                    showAdminToast("No se pudieron guardar los cambios en la nube. Revisa permisos y conexión.");
+                });
+
+                const nowLabel = new Date().toLocaleTimeString("es-DO", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+                const syncBadge = document.getElementById("lastSyncTimestampBadge");
+                if (syncBadge) {
+                    syncBadge.textContent = `Sync ${nowLabel}`;
+                }
+
+                if (networkChannel) {
+                    networkChannel.postMessage({
+                        type: "SYNC_ALL",
+                        timestamp: Date.now()
+                    });
+                }
+
+                if (toastMessage) {
+                    showAdminToast(toastMessage);
+                }
+            } catch (err) {
+                console.error("Error al sincronizar red CANAI:", err);
+            }
+        }
+
+        function forceGlobalNetworkSync() {
+            persistAndSyncAll("Cambios enviados a Firestore; las aplicaciones conectadas recibirán sus actualizaciones al integrar sus listeners.");
+            renderAllAdminSections();
+        }
+
+        // =====================================================================
+        // SEGURIDAD Y AUTENTICACIÓN EXCLUSIVA DEL PROPIETARIO
+        // =====================================================================
+        function isAdminAuthenticated() { return canaiAuth.currentUser !== null && sessionStorage.getItem(SESSION_KEY) === "AUTHORIZED_FIREBASE_ADMIN"; }
+
+        function toggleSecretField(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const isHidden = input.type === "password";
+            input.type = isHidden ? "text" : "password";
+            btn.textContent = isHidden ? "Ocultar" : "Ver";
+        }
+
+        function showAdminAuthAlert(title, message) {
+            document.getElementById("adminAuthAlertTitle").textContent = title;
+            document.getElementById("adminAuthAlertText").textContent = message;
+            document.getElementById("adminAuthAlert").classList.remove("hidden");
+        }
+
+        function hideAdminAuthAlert() {
+            document.getElementById("adminAuthAlert").classList.add("hidden");
+        }
+
+        async function handleAdminLogin(event) {
+            event.preventDefault(); hideAdminAuthAlert();
+            const email = document.getElementById("adminMasterCodeInput").value.trim();
+            const password = document.getElementById("adminPersonalPinInput").value;
+            try {
+                const cred = await canaiAuth.signInWithEmailAndPassword(email, password);
+                const profile = await canaiGetProfile(cred.user);
+                if (profile.role !== "admin") throw new Error("Esta cuenta no tiene permisos de administrador.");
+                sessionStorage.setItem(SESSION_KEY, "AUTHORIZED_FIREBASE_ADMIN");
+                loadNetworkDatabase(); document.getElementById("adminLoginForm").reset();
+                startAdminFirestoreSync();
+                renderAdminRootScreen(); showAdminToast(`Bienvenido ${globalConfig.adminName} • Acceso verificado por Firebase`);
+            } catch (err) {
+                await canaiAuth.signOut().catch(()=>{});
+                showAdminAuthAlert("No se pudo iniciar sesión", err.code === "auth/invalid-credential" ? "Correo o contraseña incorrectos." : (err.message || "Verifica tu conexión y configuración de Firebase."));
+            }
+        }
+
+        function logoutAdminSession() {
+            stopAdminFirestoreSync();
+            sessionStorage.removeItem(SESSION_KEY);
+            canaiAuth.signOut().finally(() => renderAdminRootScreen());
+        }
+
+        function renderAdminRootScreen() {
+            const authScreen = document.getElementById("adminAuthScreen");
+            const dashScreen = document.getElementById("adminDashboardScreen");
+            const logoutBtn = document.getElementById("headerLogoutBtn");
+            const syncBtn = document.getElementById("headerForceSyncBtn");
+
+            if (!isAdminAuthenticated()) {
+                authScreen.classList.remove("hidden");
+                dashScreen.classList.add("hidden");
+                logoutBtn.classList.add("hidden");
+                syncBtn.classList.add("hidden");
+                return;
+            }
+
+            authScreen.classList.add("hidden");
+            dashScreen.classList.remove("hidden");
+            logoutBtn.classList.remove("hidden");
+            syncBtn.classList.remove("hidden");
+
+            renderAllAdminSections();
+            switchAdminTab(currentAdminTab);
+        }
+
+        function switchAdminTab(tabKey) {
+            currentAdminTab = tabKey;
+
+            const panelMap = {
+                resumen: "panelTabResumen",
+                empresas: "panelTabEmpresas",
+                mensajeros: "panelTabMensajeros",
+                pedidos: "panelTabPedidos",
+                configuracion: "panelTabConfiguracion"
+            };
+
+            Object.entries(panelMap).forEach(([key, panelId]) => {
+                document.getElementById(panelId).classList.toggle("hidden", key !== tabKey);
+            });
+
+            document.querySelectorAll(".admin-nav-tab").forEach(btn => {
+                const active = btn.dataset.adminTab === tabKey;
+                btn.className = active
+                    ? "admin-nav-tab py-3 px-3 rounded-xl font-display font-extrabold text-xs sm:text-sm bg-canai-orange text-white shadow-orange-cta transition-all text-center"
+                    : "admin-nav-tab py-3 px-3 rounded-xl font-display font-extrabold text-xs sm:text-sm bg-canai-beige text-canai-blue hover:bg-canai-beigeDark border border-canai-beigeDark transition-all text-center";
+            });
+        }
+
+        function renderAllAdminSections() {
+            renderHeaderAndBannerInfo();
+            renderDashboardKpisAndActivity();
+            renderAdminCompaniesTable();
+            renderAdminCouriersTable();
+            renderAdminOrdersList();
+            populateGlobalConfigForm();
+        }
+
+        function renderHeaderAndBannerInfo() {
+            document.getElementById("headerSubtitleText").textContent =
+                `Propietario: ${globalConfig.adminName} • ${globalConfig.operationCity}`;
+            document.getElementById("dashCityBadge").textContent = globalConfig.operationCity;
+            document.getElementById("dashOwnerHeading").textContent =
+                `${globalConfig.adminName} — Dirección General ${globalConfig.brandName}`;
+            document.getElementById("dashGlobalSubinfo").textContent =
+                `WhatsApp Oficial en Apps: ${globalConfig.adminWhatsapp} • Tarifa Base: RD$ ${Number(globalConfig.baseRateRd).toLocaleString("es-DO")} • ${globalConfig.returnPolicyText}`;
+        }
+
+        // =====================================================================
+        // PESTAÑA 1: RESUMEN Y RED EN VIVO
+        // =====================================================================
+        function renderDashboardKpisAndActivity() {
+            const activeCompanies = companies.filter(c => c.active).length;
+            const activeCouriers = couriers.filter(m => m.active && m.status !== "Inactivo").length;
+            const totalOrders = orders.length;
+            const deliveredOrders = orders.filter(o => o.status === "entregada").length;
+            const returnOrders = orders.filter(o => ["retorno_gratis", "retorno_curso", "retornado_gratis"].includes(o.status)).length;
+            const collectedVolume = orders
+                .filter(o => o.status === "entregada" && o.paymentType === "contraentrega")
+                .reduce((sum, o) => sum + Number(o.codAmount || 0), 0);
+
+            document.getElementById("kpiCompaniesActive").textContent = activeCompanies;
+            document.getElementById("kpiCouriersActive").textContent = activeCouriers;
+            document.getElementById("kpiOrdersTotal").textContent = totalOrders;
+            document.getElementById("kpiOrdersDelivered").textContent = deliveredOrders;
+            document.getElementById("kpiOrdersReturns").textContent = returnOrders;
+            document.getElementById("kpiCollectedVolume").textContent = `RD$ ${collectedVolume.toLocaleString("es-DO")}`;
+
+            const recentBox = document.getElementById("recentActivityOrdersList");
+            if (orders.length === 0) {
+                recentBox.innerHTML = `
+                    <div class="bg-canai-beige border border-canai-beigeDark rounded-2xl p-6 text-center text-xs text-canai-blue/75">
+                        Aún no hay pedidos registrados en la red. Puedes crear un pedido manual o esperar envíos desde <strong>canai_empresas.html</strong>.
+                    </div>
+                `;
+                return;
+            }
+
+            recentBox.innerHTML = orders.slice(0, 5).map(o => {
+                const badge = getAdminOrderBadge(o.status);
+                return `
+                    <div class="bg-canai-beige border border-canai-beigeDark rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono font-extrabold bg-canai-blue text-white px-2 py-0.5 rounded">#${o.id}</span>
+                                <span class="font-display font-extrabold text-canai-blue">${o.companyName}</span>
+                                <span class="text-canai-blue/65">→ ${o.customerName}</span>
+                            </div>
+                            <p class="text-[11px] text-canai-blue/75 mt-1">
+                                Mensajero: <strong>${o.courierName || "Sin asignar"}</strong> • ${o.addressRef}
+                            </p>
+                        </div>
+                        <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${badge.cls}">
+                            ${badge.label}
+                        </span>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // =====================================================================
+        // PESTAÑA 2: EMPRESAS ALIADAS (CRUD COMPLETO)
+        // =====================================================================
+        function toggleRevealCompanyPin(companyId) {
+            if (revealedCompanyPins.has(companyId)) {
+                revealedCompanyPins.delete(companyId);
+            } else {
+                revealedCompanyPins.add(companyId);
+            }
+            renderAdminCompaniesTable();
+        }
+
+        function toggleCompanyActiveStatus(companyId) {
+            const idx = companies.findIndex(c => c.id === companyId);
+            if (idx === -1) return;
+            companies[idx].active = !companies[idx].active;
+            companies[idx].status = companies[idx].active ? "Habilitada" : "Suspendida";
+            persistAndSyncAll(`Estado de ${companies[idx].name} actualizado y sincronizado`);
+            renderAllAdminSections();
+        }
+
+        function renderAdminCompaniesTable() {
+            const search = (document.getElementById("adminCompaniesSearch")?.value || "").trim().toLowerCase();
+            const filtered = companies.filter(c => {
+                if (!search) return true;
+                return `${c.name} ${c.phone} ${c.sector} ${c.owner}`.toLowerCase().includes(search);
+            });
+
+            document.getElementById("adminCompaniesCounter").textContent =
+                `${filtered.length} ${filtered.length === 1 ? "empresa" : "empresas"}`;
+
+            const tbody = document.getElementById("adminCompaniesTableBody");
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-8 px-4 text-center text-canai-blue/75 bg-canai-beige/60">
+                            No hay empresas aliadas registradas o que coincidan con la búsqueda. Usa <strong>+ Agregar Nueva Empresa</strong>.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(comp => {
+                const isPinVisible = revealedCompanyPins.has(comp.id);
+                return `
+                    <tr class="hover:bg-canai-beige/70 transition-colors">
+                        <td class="py-3.5 px-4">
+                            <p class="font-display font-extrabold text-sm text-canai-blue">${comp.name}</p>
+                            <p class="text-[11px] text-canai-blue/70">${comp.sector}</p>
+                        </td>
+                        <td class="py-3.5 px-4 font-semibold text-canai-blue">${comp.owner}</td>
+                        <td class="py-3.5 px-4 font-mono font-bold text-canai-blue">+1 ${comp.phone}</td>
+                        <td class="py-3.5 px-4 max-w-xs text-canai-blue/85">${comp.address}</td>
+                        <td class="py-3.5 px-4">
+                            <div class="inline-flex items-center gap-1.5 bg-canai-beige border border-canai-beigeDark px-2.5 py-1 rounded-lg">
+                                <span class="font-mono font-extrabold text-canai-blue">${isPinVisible ? comp.pin : "••••"}</span>
+                                <button type="button" onclick="toggleRevealCompanyPin('${comp.id}')" class="text-[10px] font-extrabold text-canai-orange underline">
+                                    ${isPinVisible ? "Ocultar" : "Ver"}
+                                </button>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <button
+                                type="button"
+                                onclick="toggleCompanyActiveStatus('${comp.id}')"
+                                class="px-3 py-1 rounded-full text-[11px] font-extrabold transition-all ${comp.active
+                                    ? "bg-canai-blue text-white"
+                                    : "bg-canai-beigeDark text-canai-blue"}"
+                            >
+                                ${comp.active ? "Activa" : "Suspendida"}
+                            </button>
+                        </td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1.5">
+                            <button
+                                type="button"
+                                onclick="openCompanyModal('${comp.id}')"
+                                class="bg-canai-blue hover:bg-canai-blueLight text-white font-bold text-[11px] px-3 py-1.5 rounded-xl transition-colors"
+                            >
+                                Editar
+                            </button>
+                            <button
+                                type="button"
+                                onclick="requestDeleteCompany('${comp.id}')"
+                                class="bg-canai-orange hover:bg-canai-orangeHover text-white font-bold text-[11px] px-3 py-1.5 rounded-xl transition-colors"
+                            >
+                                Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function openCompanyModal(companyId) {
+            const modal = document.getElementById("companyCrudModal");
+            const title = document.getElementById("companyModalTitle");
+
+            if (!companyId) {
+                title.textContent = "Agregar Nueva Empresa Aliada";
+                document.getElementById("editCompanyId").value = "";
+                document.getElementById("mdlCompName").value = "";
+                document.getElementById("mdlCompSector").value = "";
+                document.getElementById("mdlCompOwner").value = "";
+                document.getElementById("mdlCompPhone").value = "";
+                document.getElementById("mdlCompAddress").value = "";
+                document.getElementById("mdlCompPin").value = "";
+                document.getElementById("mdlCompActive").value = "true";
+            } else {
+                const comp = companies.find(c => c.id === companyId);
+                if (!comp) return;
+                title.textContent = `Editar Empresa: ${comp.name}`;
+                document.getElementById("editCompanyId").value = comp.id;
+                document.getElementById("mdlCompName").value = comp.name;
+                document.getElementById("mdlCompSector").value = comp.sector;
+                document.getElementById("mdlCompOwner").value = comp.owner;
+                document.getElementById("mdlCompPhone").value = comp.phone;
+                document.getElementById("mdlCompAddress").value = comp.address;
+                document.getElementById("mdlCompPin").value = comp.pin;
+                document.getElementById("mdlCompActive").value = String(comp.active);
+            }
+
+            modal.classList.remove("hidden");
+        }
+
+        function closeCompanyModal() {
+            document.getElementById("companyCrudModal").classList.add("hidden");
+        }
+
+        function saveCompanyRecord(event) {
+            event.preventDefault();
+            const editId = document.getElementById("editCompanyId").value;
+            const name = document.getElementById("mdlCompName").value.trim();
+            const sector = document.getElementById("mdlCompSector").value.trim();
+            const owner = document.getElementById("mdlCompOwner").value.trim();
+            const phone = document.getElementById("mdlCompPhone").value.trim();
+            const address = document.getElementById("mdlCompAddress").value.trim();
+            const pin = document.getElementById("mdlCompPin").value.trim();
+            const active = document.getElementById("mdlCompActive").value === "true";
+
+            if (editId) {
+                const idx = companies.findIndex(c => c.id === editId);
+                if (idx !== -1) {
+                    companies[idx] = normalizeCompany({
+                        ...companies[idx],
+                        name,
+                        sector,
+                        rncSector: sector,
+                        owner,
+                        manager: owner,
+                        phone,
+                        address,
+                        pin,
+                        active
+                    }, idx);
+                }
+                closeCompanyModal();
+                persistAndSyncAll(`Empresa "${name}" actualizada y sincronizada`);
+            } else {
+                const created = normalizeCompany({
+                    id: "emp-" + Date.now(),
+                    name,
+                    sector,
+                    rncSector: sector,
+                    owner,
+                    manager: owner,
+                    phone,
+                    address,
+                    pin,
+                    active,
+                    createdAt: new Date().toLocaleDateString("es-DO")
+                }, 0);
+                companies.unshift(created);
+                closeCompanyModal();
+                persistAndSyncAll(`Empresa "${name}" agregada a la red CANAI`);
+            }
+
+            renderAllAdminSections();
+        }
+
+        function requestDeleteCompany(companyId) {
+            const comp = companies.find(c => c.id === companyId);
+            if (!comp) return;
+
+            const activeOrdersCount = orders.filter(
+                o => o.companyId === companyId && !["entregada", "retornado_gratis"].includes(o.status)
+            ).length;
+
+            const warningExtra = activeOrdersCount > 0
+                ? ` Advertencia: esta empresa tiene ${activeOrdersCount} pedido(s) activo(s) en curso.`
+                : "";
+
+            openConfirmDeleteModal(
+                `Eliminar Empresa: ${comp.name}`,
+                `¿Confirmas eliminar definitivamente a "${comp.name}" (+1 ${comp.phone}) del registro sincronizado de CANAI?${warningExtra}`,
+                () => {
+                    companies = companies.filter(c => c.id !== companyId);
+                    persistAndSyncAll(`Empresa "${comp.name}" eliminada de la red`);
+                    renderAllAdminSections();
+                }
+            );
+        }
+
+        // =====================================================================
+        // PESTAÑA 3: FLOTA DE MENSAJEROS (CRUD COMPLETO)
+        // =====================================================================
+        function toggleRevealCourierPin(courierId) {
+            if (revealedCourierPins.has(courierId)) {
+                revealedCourierPins.delete(courierId);
+            } else {
+                revealedCourierPins.add(courierId);
+            }
+            renderAdminCouriersTable();
+        }
+
+        function renderAdminCouriersTable() {
+            const search = (document.getElementById("adminCouriersSearch")?.value || "").trim().toLowerCase();
+            const filtered = couriers.filter(m => {
+                if (!search) return true;
+                return `${m.name} ${m.code} ${m.phone} ${m.zone} ${m.plate}`.toLowerCase().includes(search);
+            });
+
+            document.getElementById("adminCouriersCounter").textContent =
+                `${filtered.length} ${filtered.length === 1 ? "mensajero" : "mensajeros"}`;
+
+            const tbody = document.getElementById("adminCouriersTableBody");
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="py-8 px-4 text-center text-canai-blue/75 bg-canai-beige/60">
+                            No hay mensajeros registrados o que coincidan con la búsqueda. Usa <strong>+ Agregar Nuevo Mensajero</strong>.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(cour => {
+                const isPinVisible = revealedCourierPins.has(cour.id);
+                const statusBadgeCls = cour.status === "Disponible"
+                    ? "bg-canai-orange text-white"
+                    : cour.status === "En Ruta"
+                        ? "bg-canai-blue text-white"
+                        : "bg-canai-beigeDark text-canai-blue";
+
+                return `
+                    <tr class="hover:bg-canai-beige/70 transition-colors">
+                        <td class="py-3.5 px-4">
+                            <span class="font-mono font-extrabold bg-canai-blue text-white px-2.5 py-1 rounded-lg">${cour.code}</span>
+                        </td>
+                        <td class="py-3.5 px-4 font-display font-extrabold text-sm text-canai-blue">${cour.name}</td>
+                        <td class="py-3.5 px-4 font-mono font-bold text-canai-blue">+1 ${cour.phone}</td>
+                        <td class="py-3.5 px-4 text-canai-blue">
+                            <span class="font-bold">${cour.vehicle}</span> • <span class="font-mono">${cour.plate}</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-canai-blue/85">${cour.zone}</td>
+                        <td class="py-3.5 px-4">
+                            <div class="inline-flex items-center gap-1.5 bg-canai-beige border border-canai-beigeDark px-2.5 py-1 rounded-lg">
+                                <span class="font-mono font-extrabold text-canai-blue">${isPinVisible ? cour.pin : "••••"}</span>
+                                <button type="button" onclick="toggleRevealCourierPin('${cour.id}')" class="text-[10px] font-extrabold text-canai-orange underline">
+                                    ${isPinVisible ? "Ocultar" : "Ver"}
+                                </button>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-3 py-1 rounded-full text-[11px] font-extrabold ${statusBadgeCls}">
+                                ${cour.status === "Inactivo" ? "Suspendido" : cour.status}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1.5">
+                            <button
+                                type="button"
+                                onclick="openCourierModal('${cour.id}')"
+                                class="bg-canai-blue hover:bg-canai-blueLight text-white font-bold text-[11px] px-3 py-1.5 rounded-xl transition-colors"
+                            >
+                                Editar
+                            </button>
+                            <button
+                                type="button"
+                                onclick="requestDeleteCourier('${cour.id}')"
+                                class="bg-canai-orange hover:bg-canai-orangeHover text-white font-bold text-[11px] px-3 py-1.5 rounded-xl transition-colors"
+                            >
+                                Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function openCourierModal(courierId) {
+            const modal = document.getElementById("courierCrudModal");
+            const title = document.getElementById("courierModalTitle");
+
+            if (!courierId) {
+                const nextNum = String(couriers.length + 1).padStart(2, "0");
+                title.textContent = "Agregar Nuevo Mensajero";
+                document.getElementById("editCourierId").value = "";
+                document.getElementById("mdlCourCode").value = `CN-M${nextNum}`;
+                document.getElementById("mdlCourName").value = "";
+                document.getElementById("mdlCourPhone").value = "";
+                document.getElementById("mdlCourPin").value = "";
+                document.getElementById("mdlCourVehicle").value = "Motocicleta";
+                document.getElementById("mdlCourPlate").value = "";
+                document.getElementById("mdlCourZone").value = "Santiago Centro / Los Jardines";
+                document.getElementById("mdlCourStatus").value = "Disponible";
+            } else {
+                const cour = couriers.find(m => m.id === courierId);
+                if (!cour) return;
+                title.textContent = `Editar Mensajero: ${cour.name} (${cour.code})`;
+                document.getElementById("editCourierId").value = cour.id;
+                document.getElementById("mdlCourCode").value = cour.code;
+                document.getElementById("mdlCourName").value = cour.name;
+                document.getElementById("mdlCourPhone").value = cour.phone;
+                document.getElementById("mdlCourPin").value = cour.pin;
+                document.getElementById("mdlCourVehicle").value = cour.vehicle;
+                document.getElementById("mdlCourPlate").value = cour.plate;
+                document.getElementById("mdlCourZone").value = cour.zone;
+                document.getElementById("mdlCourStatus").value = cour.status;
+            }
+
+            modal.classList.remove("hidden");
+        }
+
+        function closeCourierModal() {
+            document.getElementById("courierCrudModal").classList.add("hidden");
+        }
+
+        function saveCourierRecord(event) {
+            event.preventDefault();
+            const editId = document.getElementById("editCourierId").value;
+            const code = document.getElementById("mdlCourCode").value.trim().toUpperCase();
+            const name = document.getElementById("mdlCourName").value.trim();
+            const phone = document.getElementById("mdlCourPhone").value.trim();
+            const pin = document.getElementById("mdlCourPin").value.trim();
+            const vehicle = document.getElementById("mdlCourVehicle").value;
+            const plate = document.getElementById("mdlCourPlate").value.trim().toUpperCase();
+            const zone = document.getElementById("mdlCourZone").value.trim();
+            const status = document.getElementById("mdlCourStatus").value;
+            const active = status !== "Inactivo";
+
+            if (editId) {
+                const idx = couriers.findIndex(m => m.id === editId);
+                if (idx !== -1) {
+                    couriers[idx] = normalizeCourier({
+                        ...couriers[idx],
+                        code,
+                        name,
+                        phone,
+                        pin,
+                        vehicle,
+                        plate,
+                        zone,
+                        status,
+                        active
+                    }, idx);
+                }
+                closeCourierModal();
+                persistAndSyncAll(`Mensajero "${name}" (${code}) actualizado y sincronizado`);
+            } else {
+                const created = normalizeCourier({
+                    id: "msg-" + Date.now(),
+                    code,
+                    name,
+                    phone,
+                    pin,
+                    vehicle,
+                    plate,
+                    zone,
+                    status,
+                    active
+                }, 0);
+                couriers.unshift(created);
+                closeCourierModal();
+                persistAndSyncAll(`Mensajero "${name}" (${code}) agregado a la flota`);
+            }
+
+            renderAllAdminSections();
+        }
+
+        function requestDeleteCourier(courierId) {
+            const cour = couriers.find(m => m.id === courierId);
+            if (!cour) return;
+
+            openConfirmDeleteModal(
+                `Eliminar Mensajero: ${cour.name} (${cour.code})`,
+                `¿Confirmas eliminar definitivamente al mensajero "${cour.name}" (+1 ${cour.phone}) de la flota oficial CANAI?`,
+                () => {
+                    couriers = couriers.filter(m => m.id !== courierId);
+                    persistAndSyncAll(`Mensajero "${cour.name}" eliminado de la flota`);
+                    renderAllAdminSections();
+                }
+            );
+        }
+
+        // =====================================================================
+        // PESTAÑA 4: CONTROL DE PEDIDOS Y RETORNOS (CRUD COMPLETO)
+        // =====================================================================
+        function setAdminOrderFilter(filterKey) {
+            currentAdminOrderFilter = filterKey;
+            renderAdminOrdersList();
+        }
+
+        function getAdminOrderBadge(status) {
+            const map = {
+                enviada: { label: "Pendiente", cls: "bg-canai-orange text-white" },
+                asignado: { label: "Pendiente", cls: "bg-canai-orange text-white" },
+                aceptada: { label: "En Camino", cls: "bg-canai-blue text-white" },
+                recogida: { label: "En Camino", cls: "bg-canai-blue text-white" },
+                en_ruta: { label: "En Camino", cls: "bg-canai-orange text-white" },
+                entregada: { label: "Entregado", cls: "bg-canai-blue text-white" },
+                retorno_gratis: { label: "Retorno Gratis (RD$ 0)", cls: "bg-canai-orange text-white" },
+                retorno_curso: { label: "Retorno Gratis (RD$ 0)", cls: "bg-canai-orange text-white" },
+                retornado_gratis: { label: "Retorno Gratis (RD$ 0)", cls: "bg-canai-blue text-white" }
+            };
+            return map[status] || map.enviada;
+        }
+
+        function matchesAdminOrderFilter(order, filterKey) {
+            if (filterKey === "todos") return true;
+            if (filterKey === "pendiente") return ["enviada", "asignado"].includes(order.status);
+            if (filterKey === "en_camino") return ["aceptada", "recogida", "en_ruta"].includes(order.status);
+            if (filterKey === "entregado") return order.status === "entregada";
+            if (filterKey === "retorno_gratis") return ["retorno_gratis", "retorno_curso", "retornado_gratis"].includes(order.status);
+            return true;
+        }
+
+        function renderAdminOrdersList() {
+            document.querySelectorAll(".admin-order-filter-btn").forEach(btn => {
+                const active = btn.dataset.adminOrderFilter === currentAdminOrderFilter;
+                btn.className = active
+                    ? "admin-order-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-canai-orange text-white shadow-orange-cta transition-all"
+                    : "admin-order-filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-canai-beige text-canai-blue hover:bg-canai-beigeDark border border-canai-beigeDark transition-all";
+            });
+
+            const search = (document.getElementById("adminOrdersSearch")?.value || "").trim().toLowerCase();
+            const filtered = orders.filter(o => {
+                if (!matchesAdminOrderFilter(o, currentAdminOrderFilter)) return false;
+                if (!search) return true;
+                return `${o.id} ${o.companyName} ${o.customerName} ${o.courierName} ${o.addressRef}`.toLowerCase().includes(search);
+            });
+
+            const grid = document.getElementById("adminOrdersGrid");
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-canai-beige border border-canai-beigeDark rounded-2xl p-8 text-center text-xs text-canai-blue/75">
+                        No hay pedidos en este filtro. Puedes crear uno manualmente con <strong>+ Crear Pedido Manual</strong>.
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(order => {
+                const badge = getAdminOrderBadge(order.status);
+                const coordsClean = (order.coords || "19.4517,-70.6970").replace(/\s+/g, "");
+                const mapsHref = order.mapsUrl || `https://www.google.com/maps?q=${encodeURIComponent(coordsClean)}`;
+                const isReturn = ["retorno_gratis", "retorno_curso", "retornado_gratis"].includes(order.status);
+
+                return `
+                    <article class="bg-canai-beige border-2 ${isReturn ? "border-canai-orange" : "border-canai-beigeDark"} rounded-3xl p-5 space-y-3 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-canai-beigeDark pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono font-extrabold bg-canai-blue text-white px-2.5 py-0.5 rounded-lg">#${order.id}</span>
+                                <span class="font-display font-extrabold text-sm text-canai-blue">${order.companyName}</span>
+                            </div>
+                            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${badge.cls}">
+                                ${badge.label}
+                            </span>
+                        </div>
+
+                        <div class="space-y-1 text-canai-blue">
+                            <p><strong>Cliente:</strong> ${order.customerName} (+1 ${order.customerPhone})</p>
+                            <p><strong>Mensajero:</strong> ${order.courierName || "Sin asignar"} ${order.courierPhone ? `(+1 ${order.courierPhone})` : ""}</p>
+                            <p><strong>Destino:</strong> ${order.addressRef}</p>
+                            <p>
+                                <strong>GPS:</strong> <span class="font-mono">${order.coords || "19.4517, -70.6970"}</span> •
+                                <a href="${mapsHref}" target="_blank" rel="noopener noreferrer" class="text-canai-orange font-extrabold underline">
+                                    Abrir Google Maps ↗
+                                </a>
+                            </p>
+                            <p>
+                                <strong>Paquete:</strong> ${order.packageDetail} •
+                                <strong>${order.paymentType === "contraentrega"
+                                    ? `Contra Entrega: RD$ ${Number(order.codAmount || 0).toLocaleString("es-DO")}`
+                                    : "Pagado Previo (RD$ 0)"}</strong>
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-canai-beigeDark">
+                            <button
+                                type="button"
+                                onclick="openOrderModal('${order.id}')"
+                                class="bg-canai-blue hover:bg-canai-blueLight text-white font-bold px-3 py-1.5 rounded-xl transition-colors"
+                            >
+                                Editar / Reasignar
+                            </button>
+                            ${!isReturn ? `
+                                <button
+                                    type="button"
+                                    onclick="forceOrderFreeReturn('${order.id}')"
+                                    class="bg-canai-orange hover:bg-canai-orangeHover text-white font-extrabold px-3 py-1.5 rounded-xl transition-colors"
+                                >
+                                    Forzar Retorno Gratis (RD$ 0)
+                                </button>
+                            ` : ""}
+                            <button
+                                type="button"
+                                onclick="requestDeleteOrder('${order.id}')"
+                                class="bg-canai-beigeCard hover:bg-canai-beigeDark border border-canai-beigeDark text-canai-blue font-bold px-3 py-1.5 rounded-xl transition-colors ml-auto"
+                            >
+                                Eliminar
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function forceOrderFreeReturn(orderId) {
+            const idx = orders.findIndex(o => o.id === orderId);
+            if (idx === -1) return;
+
+            orders[idx].status = "retorno_gratis";
+            messages.push({
+                id: "msg-" + Date.now(),
+                companyId: orders[idx].companyId,
+                courierId: orders[idx].courierId,
+                senderRole: "admin",
+                senderName: `Admin Central (${globalConfig.adminName})`,
+                text: `Administración activó Retorno GRATIS (RD$ 0) para el pedido #${orderId} de ${orders[idx].companyName}.`,
+                time: new Date().toLocaleTimeString("es-DO", { hour: "2-digit", minute: "2-digit" })
+            });
+
+            persistAndSyncAll(`Retorno Gratis (RD$ 0) activado en pedido #${orderId}`);
+            renderAllAdminSections();
+        }
+
+        function openOrderModal(orderId) {
+            if (companies.length === 0) {
+                showAdminToast("Agrega primero al menos una empresa aliada para crear pedidos");
+                switchAdminTab("empresas");
+                return;
+            }
+
+            const compSelect = document.getElementById("mdlOrdCompany");
+            compSelect.innerHTML = companies.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+
+            const courSelect = document.getElementById("mdlOrdCourier");
+            courSelect.innerHTML = couriers.length > 0
+                ? couriers.map(m => `<option value="${m.id}">${m.name} (${m.code})</option>`).join("")
+                : `<option value="">Sin mensajeros disponibles</option>`;
+
+            const title = document.getElementById("orderModalTitle");
+            if (!orderId) {
+                title.textContent = "Crear Pedido Manual como Administrador";
+                document.getElementById("editOrderId").value = "";
+                document.getElementById("mdlOrdCustomerName").value = "";
+                document.getElementById("mdlOrdCustomerPhone").value = "";
+                document.getElementById("mdlOrdCoords").value = "19.4517, -70.6970";
+                document.getElementById("mdlOrdStatus").value = "enviada";
+                document.getElementById("mdlOrdAddressRef").value = "";
+                document.getElementById("mdlOrdPayType").value = "pagado";
+                document.getElementById("mdlOrdCodAmount").value = "0";
+                document.getElementById("mdlOrdPackage").value = "";
+            } else {
+                const ord = orders.find(o => o.id === orderId);
+                if (!ord) return;
+                title.textContent = `Editar Pedido #${ord.id}`;
+                document.getElementById("editOrderId").value = ord.id;
+                compSelect.value = ord.companyId;
+                if (ord.courierId) courSelect.value = ord.courierId;
+                document.getElementById("mdlOrdCustomerName").value = ord.customerName;
+                document.getElementById("mdlOrdCustomerPhone").value = ord.customerPhone;
+                document.getElementById("mdlOrdCoords").value = ord.coords || "19.4517, -70.6970";
+                document.getElementById("mdlOrdStatus").value = ord.status;
+                document.getElementById("mdlOrdAddressRef").value = ord.addressRef;
+                document.getElementById("mdlOrdPayType").value = ord.paymentType || "pagado";
+                document.getElementById("mdlOrdCodAmount").value = ord.codAmount || 0;
+                document.getElementById("mdlOrdPackage").value = ord.packageDetail;
+            }
+
+            document.getElementById("orderCrudModal").classList.remove("hidden");
+        }
+
+        function closeOrderModal() {
+            document.getElementById("orderCrudModal").classList.add("hidden");
+        }
+
+        function saveOrderRecord(event) {
+            event.preventDefault();
+            const editId = document.getElementById("editOrderId").value;
+            const companyId = document.getElementById("mdlOrdCompany").value;
+            const courierId = document.getElementById("mdlOrdCourier").value;
+            const comp = companies.find(c => c.id === companyId) || companies[0];
+            const cour = couriers.find(m => m.id === courierId) || null;
+
+            const customerName = document.getElementById("mdlOrdCustomerName").value.trim();
+            const customerPhone = document.getElementById("mdlOrdCustomerPhone").value.trim();
+            const coords = document.getElementById("mdlOrdCoords").value.trim();
+            const status = document.getElementById("mdlOrdStatus").value;
+            const addressRef = document.getElementById("mdlOrdAddressRef").value.trim();
+            const paymentType = document.getElementById("mdlOrdPayType").value;
+            const codAmount = paymentType === "contraentrega"
+                ? Math.max(0, Number(document.getElementById("mdlOrdCodAmount").value || 0))
+                : 0;
+            const packageDetail = document.getElementById("mdlOrdPackage").value.trim();
+            const mapsUrl = `https://www.google.com/maps?q=${encodeURIComponent(coords.replace(/\s+/g, ""))}`;
+
+            if (editId) {
+                const idx = orders.findIndex(o => o.id === editId);
+                if (idx !== -1) {
+                    orders[idx] = {
+                        ...orders[idx],
+                        companyId: comp.id,
+                        companyName: comp.name,
+                        companyPhone: comp.phone,
+                        pickupAddress: comp.address,
+                        courierId: cour ? cour.id : "",
+                        courierName: cour ? cour.name : "Sin asignar",
+                        courierPhone: cour ? cour.phone : "",
+                        customerName,
+                        customerPhone,
+                        coords,
+                        mapsUrl,
+                        status,
+                        addressRef,
+                        paymentType,
+                        codAmount,
+                        packageDetail
+                    };
+                }
+                closeOrderModal();
+                persistAndSyncAll(`Pedido #${editId} actualizado y propagado`);
+            } else {
+                const newId = "CN-" + Math.floor(1000 + Math.random() * 9000);
+                orders.unshift({
+                    id: newId,
+                    companyId: comp.id,
+                    companyName: comp.name,
+                    companyPhone: comp.phone,
+                    pickupAddress: comp.address,
+                    courierId: cour ? cour.id : "",
+                    courierName: cour ? cour.name : "Sin asignar",
+                    courierPhone: cour ? cour.phone : "",
+                    customerName,
+                    customerPhone,
+                    coords,
+                    mapsUrl,
+                    status,
+                    addressRef,
+                    paymentType,
+                    codAmount,
+                    packageDetail,
+                    createdAt: new Date().toLocaleTimeString("es-DO", { hour: "2-digit", minute: "2-digit" })
+                });
+                closeOrderModal();
+                persistAndSyncAll(`Pedido #${newId} creado y enviado a la red`);
+            }
+
+            renderAllAdminSections();
+        }
+
+        function requestDeleteOrder(orderId) {
+            openConfirmDeleteModal(
+                `Eliminar Pedido #${orderId}`,
+                `¿Confirmas eliminar el registro del pedido #${orderId} de toda la red CANAI?`,
+                () => {
+                    orders = orders.filter(o => o.id !== orderId);
+                    persistAndSyncAll(`Pedido #${orderId} eliminado`);
+                    renderAllAdminSections();
+                }
+            );
+        }
+
+        // =====================================================================
+        // PESTAÑA 5: CONFIGURACIÓN MAESTRA, SEGURIDAD Y RESPALDO JSON
+        // =====================================================================
+        function populateGlobalConfigForm() {
+            document.getElementById("cfgBrandName").value = globalConfig.brandName;
+            document.getElementById("cfgAdminName").value = globalConfig.adminName;
+            document.getElementById("cfgAdminWhatsapp").value = globalConfig.adminWhatsapp;
+            document.getElementById("cfgOperationCity").value = globalConfig.operationCity;
+            document.getElementById("cfgBaseRateRd").value = globalConfig.baseRateRd;
+            document.getElementById("cfgBrandSlogan").value = globalConfig.brandSlogan;
+            document.getElementById("cfgReturnPolicyText").value = globalConfig.returnPolicyText;
+
+            document.getElementById("secNewMasterCode").value = "";
+            document.getElementById("secNewPersonalPin").value = "";
+        }
+
+        function saveGlobalNetworkConfig(event) {
+            event.preventDefault();
+            globalConfig.brandName = document.getElementById("cfgBrandName").value.trim();
+            globalConfig.adminName = document.getElementById("cfgAdminName").value.trim();
+            globalConfig.adminWhatsapp = document.getElementById("cfgAdminWhatsapp").value.trim();
+            globalConfig.operationCity = document.getElementById("cfgOperationCity").value.trim();
+            globalConfig.baseRateRd = Math.max(0, Number(document.getElementById("cfgBaseRateRd").value || 0));
+            globalConfig.brandSlogan = document.getElementById("cfgBrandSlogan").value.trim();
+            globalConfig.returnPolicyText = document.getElementById("cfgReturnPolicyText").value.trim();
+
+            persistAndSyncAll("Configuración global guardada y sincronizada en toda la red");
+            renderAllAdminSections();
+        }
+
+        function updateAdminCredentials(event) {
+            event.preventDefault();
+            showAdminToast("La contraseña se administra de forma segura desde Firebase Authentication; usa la opción de restablecimiento de contraseña de Firebase.");
+        }
+
+        function exportFullNetworkJson() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                owner: globalConfig.adminName,
+                globalConfig,
+                companies,
+                couriers,
+                orders,
+                messages
+            };
+
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `CANAI_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showAdminToast("Copia de seguridad JSON exportada");
+        }
+
+        function handleImportNetworkJson(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.globalConfig) {
+                        globalConfig = { ...DEFAULT_GLOBAL_CONFIG, ...parsed.globalConfig };
+                    }
+                    if (Array.isArray(parsed.companies)) {
+                        companies = parsed.companies.map(normalizeCompany);
+                    }
+                    if (Array.isArray(parsed.couriers)) {
+                        couriers = parsed.couriers.map(normalizeCourier);
+                    }
+                    if (Array.isArray(parsed.orders)) {
+                        orders = parsed.orders;
+                    }
+                    if (Array.isArray(parsed.messages)) {
+                        messages = parsed.messages;
+                    }
+
+                    persistAndSyncAll("Respaldo JSON restaurado y sincronizado en toda la red");
+                    renderAllAdminSections();
+                } catch (err) {
+                    showAdminToast("El archivo JSON seleccionado no tiene un formato válido");
+                }
+                event.target.value = "";
+            };
+            reader.readAsText(file);
+        }
+
+        // =====================================================================
+        // MODAL DE CONFIRMACIÓN Y TOAST DE SINCRONIZACIÓN
+        // =====================================================================
+        let pendingDeleteCallback = null;
+
+        function openConfirmDeleteModal(title, message, onConfirm) {
+            document.getElementById("confirmDeleteTitle").textContent = title;
+            document.getElementById("confirmDeleteMessage").textContent = message;
+            pendingDeleteCallback = onConfirm;
+            document.getElementById("confirmDeleteModal").classList.remove("hidden");
+        }
+
+        function closeConfirmDeleteModal() {
+            pendingDeleteCallback = null;
+            document.getElementById("confirmDeleteModal").classList.add("hidden");
+        }
+
+        document.getElementById("confirmDeleteActionBtn").addEventListener("click", () => {
+            if (typeof pendingDeleteCallback === "function") {
+                pendingDeleteCallback();
+            }
+            closeConfirmDeleteModal();
+        });
+
+        let adminToastTimer;
+        function showAdminToast(message) {
+            const toast = document.getElementById("adminToast");
+            document.getElementById("adminToastText").textContent = message;
+            toast.classList.remove("opacity-0", "translate-y-4");
+            clearTimeout(adminToastTimer);
+            adminToastTimer = setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-4");
+            }, 3400);
+        }
+
+        // Escucha de cambios en vivo provenientes de canai_empresas.html o canai_mensajeros.html
+        if (networkChannel) {
+            networkChannel.onmessage = () => {
+                loadNetworkDatabase();
+                if (isAdminAuthenticated()) {
+                    renderAllAdminSections();
+                }
+            };
+        }
+
+        window.addEventListener("storage", (event) => {
+            if (Object.values(STORAGE_KEYS).includes(event.key)) {
+                loadNetworkDatabase();
+                if (isAdminAuthenticated()) {
+                    renderAllAdminSections();
+                }
+            }
+        });
+
+        window.addEventListener("DOMContentLoaded", () => {
+            loadNetworkDatabase();
+            renderAdminRootScreen();
+        });
+    </script>
+<script>if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(console.error));}</script>
+</body>
+</html>
