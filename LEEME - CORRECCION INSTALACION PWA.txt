@@ -1,0 +1,16 @@
+CANAI - CORRECCIÓN DE INSTALACIÓN PWA
+
+Esta actualización corrige los iconos declarados en los tres manifiestos PWA. Antes, los manifiestos declaraban el archivo canai-logo-original.png como si tuviera tamaños 192x192 y 512x512, aunque esos tamaños no estaban verificados. Ahora la instalación usa los PNG incluidos con dimensiones reales 192x192 y 512x512.
+
+IMPORTANTE:
+- Conserva canai-logo-original.png en la raíz del repositorio. Los HTML siguen usando ese archivo para mostrar el logotipo oficial dentro de las aplicaciones.
+- Sube y reemplaza los archivos de este paquete en la raíz del repositorio GitHub.
+- No borres ni cambies documentos, cuentas ni datos de Firebase.
+- Después de publicar, espera a que GitHub Pages termine el despliegue.
+
+PARA PROBAR EN ANDROID:
+1. Abre Chrome y visita la aplicación Administrador.
+2. Recarga la página. Si Chrome conserva la versión anterior, cierra la pestaña y vuelve a abrirla.
+3. Abre el menú de Chrome y selecciona Instalar aplicación.
+
+El cambio corrige la declaración de iconos PWA; la instalación final debe probarse en Chrome después de publicar los archivos.

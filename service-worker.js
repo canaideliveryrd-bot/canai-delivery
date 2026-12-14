@@ -1,4 +1,4 @@
-const CACHE_NAME = 'canai-shell-v4';
+const CACHE_NAME = 'canai-shell-v5';
 const CORE = ['./','./index.html','./Canai administrador central.html','./Canai empresas.html','./Canai mensajeros.html','./canai-icon.svg','./canai-icon-192.png','./canai-icon-512.png','./canai-logo-original.png','./manifest-admin.webmanifest','./manifest-empresas.webmanifest','./manifest-mensajeros.webmanifest'];
 self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE)).then(()=>self.skipWaiting())); });
 self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
