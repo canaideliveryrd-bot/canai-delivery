@@ -52,3 +52,6 @@ LIMITACIONES / SEGURIDAD
 - El archivo firestore.rules amplía la lectura de empresas al directorio de fichas de mensajeros activos; revisa que los campos expuestos en esas fichas sean apropiados para el directorio.
 - Firebase Storage no está configurado en esta entrega; no se ha añadido carga de fotos o archivos.
 - No se han creado usuarios ni contraseñas nuevos. Se mantienen las cuentas existentes y el vínculo users/{uid}.entityId.
+
+
+CORRECCIÓN PWA: se añadieron iconos PNG de 192x192 y 512x512 para compatibilidad de instalación Android, y se actualizaron los manifiestos y caché del service worker. Sube el contenido de esta carpeta a la raíz del repositorio reemplazando los archivos anteriores.

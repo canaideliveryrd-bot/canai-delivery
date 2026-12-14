@@ -1,0 +1,14 @@
+CANAI — ACTUALIZACIÓN DE ICONO
+
+El archivo canai-logo-original.png YA está publicado en la raíz del repositorio.
+Este paquete contiene los archivos web actualizados para apuntar a ese logotipo.
+
+INSTRUCCIONES:
+1. Abre https://github.com/canaideliveryrd-bot/canai-delivery
+2. Sube todos los archivos de este paquete directamente a la raíz del repositorio.
+3. No elimines ni reemplaces canai-logo-original.png: conserva el PNG que ya subiste.
+4. Confirma los cambios con Commit changes.
+5. Espera a GitHub Pages y abre https://canaideliveryrd-bot.github.io/canai-delivery/
+6. En Android, cierra las apps y vuelve a abrirlas. Si el icono anterior permanece, elimina el acceso directo instalado y vuelve a instalar desde Chrome.
+
+El PNG existente debe estar en la raíz y llamarse exactamente canai-logo-original.png.

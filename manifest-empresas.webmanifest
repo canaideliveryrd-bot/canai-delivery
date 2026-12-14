@@ -2,10 +2,24 @@
   "name": "CANAI empresas",
   "short_name": "CANAI",
   "description": "Plataforma CANAI Delivery",
-  "start_url": "./Canai empresas.html",
+  "start_url": "./Canai%20empresas.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F8F5F0",
   "theme_color": "#0F2C59",
-  "icons": [{"src":"./canai-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "icons": [
+    {
+      "src": "./canai-logo-original.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./canai-logo-original.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./Canai%20empresas.html"
 }
