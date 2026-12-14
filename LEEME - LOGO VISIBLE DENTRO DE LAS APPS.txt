@@ -1,0 +1,15 @@
+CANAI — LOGOTIPO VISIBLE EN LAS TRES APLICACIONES
+
+Este paquete sustituye el icono SVG decorativo del encabezado por el archivo canai-logo-original.png en: Administrador, Empresas y Mensajeros. También muestra el logo en la página principal.
+
+IMPORTANTE: el archivo canai-logo-original.png debe estar en la raíz del repositorio GitHub, junto a los tres HTML. Ya lo subiste anteriormente; NO lo borres ni lo reemplaces.
+
+PUBLICACIÓN:
+1. Extrae este ZIP en tu PC.
+2. Entra en el repositorio GitHub canai-delivery y pulsa Add file > Upload files.
+3. Sube todos los archivos y carpetas de este paquete a la raíz del repositorio.
+4. Si GitHub pregunta por archivos existentes, confirma reemplazar los archivos del paquete. Conserva canai-logo-original.png que ya está en el repositorio.
+5. Pulsa Commit changes y espera a que GitHub Pages termine de publicar.
+6. Abre las tres apps en Chrome y actualiza. Si una app instalada conserva la vista anterior, ciérrala completamente y vuelve a abrirla; el service worker fue actualizado a v4.
+
+El logo se carga desde ./canai-logo-original.png, por lo que debe permanecer en la misma carpeta raíz que los HTML. Este cambio es visual; no modifica usuarios, pedidos ni datos de Firestore.
